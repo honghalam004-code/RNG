@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SOL'S RNG 3D : CREATIVE AURAS & EXCLUSIVE ARTS</title>
+<title>SOL'S RNG 3D : CELESTIAL OVERDRIVE</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@600;800;900&family=Noto+Sans+KR:wght@500;700;900&display=swap');
 
   :root {
-    --bg: #04050a;
-    --panel: rgba(12, 15, 28, 0.88);
-    --card: rgba(20, 24, 44, 0.88);
+    --bg: #030408;
+    --panel: rgba(10, 13, 26, 0.88);
+    --card: rgba(18, 22, 42, 0.9);
     --border: rgba(255, 255, 255, 0.18);
     --accent: #7c6cf0;
     --gold: #ffeaa7;
@@ -34,10 +34,10 @@
     background: var(--panel); border: 1px solid var(--border);
     padding: 11px 18px; border-radius: 15px; backdrop-filter: blur(14px);
     display: flex; gap: 20px; flex-wrap: wrap;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   }
-  .stat span { font-size: 0.66rem; color: #b8b0ff; font-weight: 800; display: block; letter-spacing: 0.8px; }
-  .stat strong { font-size: 1.05rem; font-family: 'Montserrat', sans-serif; font-weight: 900; }
+  .stat span { font-size: 0.65rem; color: #a29bfe; font-weight: 800; display: block; letter-spacing: 0.8px; }
+  .stat strong { font-size: 1.06rem; font-family: 'Montserrat', sans-serif; font-weight: 900; }
 
   .weather-box {
     background: var(--panel); border: 1px solid var(--border);
@@ -45,9 +45,9 @@
   }
   .buff-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .buff-pill {
-    background: linear-gradient(90deg, rgba(124,108,240,0.55), rgba(0,206,201,0.45));
-    border: 1px solid rgba(255,255,255,0.3);
-    padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 700;
+    background: linear-gradient(90deg, rgba(124,108,240,0.6), rgba(0,206,201,0.5));
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 800;
   }
 
   /* 미니맵 */
@@ -56,25 +56,32 @@
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 14px; padding: 8px; text-align: center; backdrop-filter: blur(12px);
   }
-  #minimap { width: 130px; height: 130px; background: #060814; border-radius: 8px; display: block; }
-  .hint { font-size: 0.67rem; color: #bbb; margin-top: 5px; line-height: 1.35; }
+  #minimap { width: 130px; height: 130px; background: #050712; border-radius: 8px; display: block; }
+  .hint { font-size: 0.67rem; color: #cbd5e1; margin-top: 5px; line-height: 1.35; }
 
-  /* 하단 오라 타이틀 & 특수 능력 배너 */
-  .bottom-hud { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  /* 하단 오라 & 패시브/액티브 바 */
+  .bottom-hud { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .aura-display {
-    text-align: center; padding: 9px 38px; border-radius: 20px;
-    background: radial-gradient(ellipse at center, rgba(10,12,24,0.9) 0%, rgba(10,12,24,0.35) 100%);
-    border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(8px);
+    text-align: center; padding: 10px 36px; border-radius: 20px;
+    background: radial-gradient(ellipse at center, rgba(10,12,24,0.92) 0%, rgba(10,12,24,0.45) 100%);
+    border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(10px);
+    max-width: 92vw;
   }
   #aura-title {
     font-family: 'Cinzel', 'Noto Sans KR', serif; font-size: 2.2rem; font-weight: 900;
-    letter-spacing: 2px; text-shadow: 0 0 26px currentColor;
+    letter-spacing: 2px; text-shadow: 0 0 28px currentColor;
   }
-  #aura-sub { font-family: 'Montserrat', sans-serif; font-size: 0.88rem; font-weight: 800; color: #e2e8f0; }
-  #aura-ability-badge {
-    margin-top: 6px; font-size: 0.82rem; font-weight: 800; color: var(--gold);
-    background: rgba(255,234,167,0.14); border: 1px solid rgba(255,234,167,0.45);
-    padding: 4px 14px; border-radius: 20px; display: none;
+  #aura-sub { font-family: 'Montserrat', sans-serif; font-size: 0.86rem; font-weight: 800; color: #e2e8f0; }
+  .ability-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  .chip-passive {
+    font-size: 0.78rem; font-weight: 800; color: #55efc4;
+    background: rgba(0, 184, 148, 0.16); border: 1px solid rgba(85, 239, 196, 0.45);
+    padding: 3px 12px; border-radius: 20px;
+  }
+  .chip-skill {
+    font-size: 0.78rem; font-weight: 800; color: var(--gold);
+    background: rgba(255, 234, 167, 0.15); border: 1px solid rgba(255, 234, 167, 0.45);
+    padding: 3px 12px; border-radius: 20px;
   }
 
   .roll-controls { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; justify-content: center; }
@@ -83,24 +90,24 @@
     padding: 10px 15px; border-radius: 11px; font-size: 0.86rem; font-weight: 800;
     cursor: pointer; transition: 0.16s; backdrop-filter: blur(8px);
   }
-  .btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+  .btn:hover:not(:disabled) { background: rgba(255,255,255,0.22); transform: translateY(-2px); }
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn-green { background: #00b894; color: #051b14; border-color: #55efc4; }
   .btn-red { background: #d63031; border-color: #ff7675; }
   .btn-purple { background: #6c5ce7; border-color: #a29bfe; }
   .btn-gold {
     background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
-    color: #1f1100; border: none; box-shadow: 0 0 18px rgba(253, 160, 133, 0.45);
+    color: #1f1100; border: none; box-shadow: 0 0 20px rgba(253, 160, 133, 0.5);
   }
   .btn-atk {
     background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
-    color: #fff; border: none; box-shadow: 0 0 18px rgba(255, 75, 43, 0.5);
+    color: #fff; border: none; box-shadow: 0 0 20px rgba(255, 75, 43, 0.55);
   }
 
   #roll-btn {
     background: linear-gradient(135deg, #6c5ce7, #a29bfe); border: none;
     padding: 13px 46px; font-size: 1.28rem; font-family: 'Montserrat', sans-serif;
-    font-weight: 900; border-radius: 13px; box-shadow: 0 0 30px rgba(108, 92, 231, 0.75);
+    font-weight: 900; border-radius: 13px; box-shadow: 0 0 32px rgba(108, 92, 231, 0.8);
   }
   #auto-btn.active { background: #00b894; color: #051b14; }
 
@@ -109,8 +116,8 @@
   /* 모달 UI */
   .modal {
     display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 94%; max-width: 1050px; height: 83vh;
-    background: rgba(10, 12, 24, 0.96); border: 1px solid rgba(255,255,255,0.24);
+    width: 94%; max-width: 1060px; height: 83vh;
+    background: rgba(9, 11, 22, 0.96); border: 1px solid rgba(255,255,255,0.24);
     border-radius: 18px; z-index: 50; padding: 22px; flex-direction: column;
     box-shadow: 0 30px 80px rgba(0,0,0,0.95); backdrop-filter: blur(16px);
   }
@@ -135,7 +142,7 @@
   }
   .grid {
     flex: 1; overflow-y: auto; display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px; align-content: start;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; align-content: start;
   }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -148,6 +155,10 @@
   .ability-tag {
     font-size: 0.75rem; color: #ffeaa7; background: rgba(255,234,167,0.12);
     padding: 5px 9px; border-radius: 8px; border-left: 3px solid #ffeaa7; font-weight: 700;
+  }
+  .passive-tag {
+    font-size: 0.75rem; color: #55efc4; background: rgba(0,184,148,0.12);
+    padding: 5px 9px; border-radius: 8px; border-left: 3px solid #55efc4; font-weight: 700;
   }
   .card-btns { display: flex; gap: 6px; }
   .card-btns .btn { flex: 1; padding: 7px; font-size: 0.81rem; }
@@ -172,8 +183,8 @@
   #cs-rar.show { opacity: 1; }
   #cs-ability {
     font-size: 1.02rem; color: #ffeaa7; font-weight: 800; margin-top: 16px;
-    padding: 6px 18px; border-radius: 30px; background: rgba(0,0,0,0.6);
-    border: 1px solid rgba(255,234,167,0.4); opacity: 0; transition: opacity 0.6s ease 0.45s;
+    padding: 6px 18px; border-radius: 30px; background: rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,234,167,0.45); opacity: 0; transition: opacity 0.6s ease 0.45s;
   }
   #cs-ability.show { opacity: 1; }
 
@@ -227,7 +238,7 @@
 
 <div class="minimap-box interactive">
   <canvas id="minimap" width="130" height="130"></canvas>
-  <div class="hint">마우스 이동: 화면 회전<br>WASD 이동 / [V] 전용공격</div>
+  <div class="hint">마우스 이동: 시점 회전<br>WASD 이동 / [V] 전용공격 / [F] 궁극기</div>
 </div>
 
 <div id="ui-layer">
@@ -256,13 +267,16 @@
     <div class="aura-display">
       <div id="aura-title">COMMON</div>
       <div id="aura-sub">1 in 2</div>
-      <div id="aura-ability-badge"></div>
+      <div class="ability-chips">
+        <div id="aura-passive-badge" class="chip-passive" style="display:none;"></div>
+        <div id="aura-ability-badge" class="chip-skill" style="display:none;"></div>
+      </div>
     </div>
     <div class="roll-controls">
       <button id="roll-btn" onclick="handleRoll()">ROLL</button>
       <button id="auto-btn" class="btn" onclick="toggleAuto()">AUTO: OFF</button>
       <button id="atk-btn" class="btn btn-atk" onclick="fireExclusiveAttack()" style="display:none;">⚔️ 전용 공격 [V]</button>
-      <button id="skill-btn" class="btn btn-gold" onclick="triggerAuraSkill()" style="display:none;">✨ 특수 스킬 [F]</button>
+      <button id="skill-btn" class="btn btn-gold" onclick="triggerUltimateSkill()" style="display:none;">✨ 궁극기 [F]</button>
     </div>
     <div class="nav-bar">
       <button class="btn" onclick="openModal('inv-modal')">🎒 인벤토리</button>
@@ -287,7 +301,7 @@
     <div class="tabs" id="inv-tabs">
       <button class="tab active" onclick="setInvFilter('ALL', this)">전체</button>
       <button class="tab" onclick="setInvFilter('CREATIVE', this)">⛵ 탑승/컨셉 오라</button>
-      <button class="tab" onclick="setInvFilter('SPECIAL', this)">👑 특수스킬 오라</button>
+      <button class="tab" onclick="setInvFilter('SPECIAL', this)">👑 궁극기 보유</button>
       <button class="tab" onclick="setInvFilter('POTION', this)">물약</button>
       <button class="tab" onclick="setInvFilter('EPIC', this)">EPIC</button>
       <button class="tab" onclick="setInvFilter('LEGENDARY', this)">LEGENDARY</button>
@@ -332,7 +346,7 @@
     <div class="tabs" id="idx-tabs">
       <button class="tab active" onclick="setIndexFilter('ALL', this)">전체</button>
       <button class="tab" onclick="setIndexFilter('CREATIVE', this)">⛵ 탑승/컨셉 오라</button>
-      <button class="tab" onclick="setIndexFilter('SPECIAL', this)">👑 특수스킬 보유</button>
+      <button class="tab" onclick="setIndexFilter('SPECIAL', this)">👑 궁극기 보유</button>
       <button class="tab" onclick="setIndexFilter('FOUND', this)">발견함</button>
       <button class="tab" onclick="setIndexFilter('MYTHIC', this)">MYTHIC+</button>
     </div>
@@ -343,7 +357,7 @@
 
 <script>
 /* =========================================================
-   1. 320종 오라 + 참신한 오브젝트 탑승/휴식 컨셉 & 전용 공격 정의
+   1. 320종 오라 + 고수준 패시브 / 전용 공격 / [F] 궁극기 정의
    ========================================================= */
 const BASE_100 = [
   "COMMON", "UNCOMMON", "GOOD", "NATURAL", "RARE", "DIVINUS", "CRYSTAL", "WIND", "GLACIER", "EMBER",
@@ -371,41 +385,46 @@ const PALETTE = [
   "#ff5252", "#34ace0", "#ffb142", "#be2edd", "#e056fd", "#ffffff"
 ];
 
-// 참신한 컨셉 조형(배 타기, 닻 올라타기, 로켓 탑승, 집에서 휴식, 왕좌 착석, 기타 연주 등)
 const CREATIVE_CONCEPTS = {
-  "COZY SANCTUARY": { arch: "COZY_HOUSE", pose: "SIT", atkName: "🏡 벽난로 불꽃 하트", atkStyle: "HEART_FIRE", label: "🏡 아늑한 집에서 휴식하는 오라" },
-  "FLORA": { arch: "SAKURA_GARDEN", pose: "FLOAT", atkName: "🌸 만개하는 벚꽃 폭풍", atkStyle: "SAKURA_STORM", label: "🌸 봄의 정원 오라" },
-  "ANCHOR : ABYSS": { arch: "GIANT_ANCHOR", pose: "STAND_HIGH", atkName: "⚓ 심해 거대 닻 투하", atkStyle: "ANCHOR_DROP", label: "⚓ 거대 닻 위에 올라탄 오라" },
-  "POSEIDON": { arch: "PIRATE_SHIP", pose: "CAPTAIN", atkName: "🌊 해신의 삼지창 파도", atkStyle: "ANCHOR_DROP", label: "⛵ 파도 위 범선에 탑승한 오라" },
-  "FLYING DUTCHMAN": { arch: "PIRATE_SHIP", pose: "CAPTAIN", atkName: "🏴‍☠️ 유령선 함포 일제사격", atkStyle: "CANNON_VOLLEY", label: "⛵ 유령 해적선을 타고 항해하는 오라" },
+  "COZY SANCTUARY": { arch: "COZY_HOUSE", pose: "SIT", atkName: "🏡 벽난로 불꽃 하트 연사", atkStyle: "HEART_FIRE", label: "🏡 아늑한 오두막에서 휴식하는 오라" },
+  "FLORA": { arch: "SAKURA_GARDEN", pose: "FLOAT", atkName: "🌸 만개하는 벚꽃 폭풍", atkStyle: "SAKURA_STORM", label: "🌸 봄의 벚꽃 정원 오라" },
+  "ANCHOR : ABYSS": { arch: "GIANT_ANCHOR", pose: "STAND_HIGH", atkName: "⚓ 심해 초거대 닻 낙하", atkStyle: "ANCHOR_DROP", label: "⚓ 거대 닻 위에 올라탄 오라" },
+  "POSEIDON": { arch: "PIRATE_SHIP", pose: "CAPTAIN", atkName: "🌊 해신의 삼지창 해일", atkStyle: "ANCHOR_DROP", label: "⛵ 파도 위 범선에 탑승한 오라" },
+  "FLYING DUTCHMAN": { arch: "PIRATE_SHIP", pose: "CAPTAIN", atkName: "🏴‍☠️ 유령선 함포 일제포격", atkStyle: "CANNON_VOLLEY", label: "⛵ 유령 해적선을 타고 항해하는 오라" },
   "ROCKSTAR": { arch: "ROCK_STAGE", pose: "GUITAR", atkName: "🎸 음파 충격 앰프 폭발", atkStyle: "SONIC_WAVE", label: "🎸 록스타 무대 & 일렉기타 오라" },
-  "SOVEREIGN": { arch: "CELESTIAL_THRONE", pose: "SIT", atkName: "👑 제왕의 황금 빛기둥", atkStyle: "PRISM_RAY", label: "👑 천상의 황금 왕좌에 앉은 오라" },
-  "EMPEROR": { arch: "CELESTIAL_THRONE", pose: "SIT", atkName: "⚔️ 근위 성검 일제 돌격", atkStyle: "SWORD_RAIN", label: "👑 황제의 옥좌 오라" },
+  "SOVEREIGN": { arch: "CELESTIAL_THRONE", pose: "SIT", atkName: "👑 제왕의 천상 광선포", atkStyle: "PRISM_RAY", label: "👑 천상의 황금 왕좌에 앉은 오라" },
+  "EMPEROR": { arch: "CELESTIAL_THRONE", pose: "SIT", atkName: "⚔️ 근위 성검 12연속 강림", atkStyle: "SWORD_RAIN", label: "👑 황제의 옥좌 오라" },
   "STARSHIP : APOLLO": { arch: "SPACE_ROCKET", pose: "ROCKET", atkName: "🚀 유도 로켓 불꽃놀이 폭격", atkStyle: "ROCKET_BARRAGE", label: "🚀 이륙하는 우주 로켓에 탑승한 오라" },
-  "COSMIC": { arch: "SPACE_ROCKET", pose: "ROCKET", atkName: "🌌 은하수 유성우 궤도포", atkStyle: "ROCKET_BARRAGE", label: "🚀 성간 우주선 오라" },
-  "KRONOS": { arch: "CHRONO_ASTRONOMY", pose: "FLOAT", atkName: "⏳ 거대 시계 톱니바퀴 사출", atkStyle: "CHRONO_GEAR", label: "⏳ 거대 천문 시계탑 오라" },
-  "PRISM": { arch: "CRYSTAL_CITADEL", pose: "FLOAT", atkName: "🌈 프리즘 무지개 광선", atkStyle: "PRISM_RAY", label: "🌈 무지개 수정 성채 오라" },
-  "EXCALIBUR": { arch: "GIGANTIC_SWORDS", pose: "FLOAT", atkName: "⚔️ 약속된 승리의 성검 참격", atkStyle: "SWORD_RAIN", label: "⚔️ 전설의 성검 결계 오라" },
-  "BLACKHOLE": { arch: "BLACKHOLE_SINGULARITY", pose: "FLOAT", atkName: "🕳️ 사건의 지평선 중력탄", atkStyle: "VOID_ORB", label: "🕳️ 초거대 블랙홀 오라" },
+  "COSMIC": { arch: "SPACE_ROCKET", pose: "ROCKET", atkName: "🌌 은하수 궤도 레이저", atkStyle: "ROCKET_BARRAGE", label: "🚀 성간 우주선 오라" },
+  "KRONOS": { arch: "CHRONO_ASTRONOMY", pose: "FLOAT", atkName: "⏳ 시간의 톱니바퀴 사출", atkStyle: "CHRONO_GEAR", label: "⏳ 거대 천문 시계탑 오라" },
+  "PRISM": { arch: "CRYSTAL_CITADEL", pose: "FLOAT", atkName: "🌈 프리즘 무지개 다중 광선", atkStyle: "PRISM_RAY", label: "🌈 무지개 수정 성채 오라" },
+  "EXCALIBUR": { arch: "GIGANTIC_SWORDS", pose: "FLOAT", atkName: "⚔️ 약속된 승리의 성검 강림", atkStyle: "SWORD_RAIN", label: "⚔️ 전설의 성검 결계 오라" },
+  "BLACKHOLE": { arch: "BLACKHOLE_SINGULARITY", pose: "FLOAT", atkName: "🕳️ 사건의 지평선 중력 붕괴", atkStyle: "VOID_ORB", label: "🕳️ 초거대 블랙홀 오라" },
   "SOL": { arch: "SOLAR_SYSTEM", pose: "FLOAT", atkName: "☀️ 초신성 태양 폭발", atkStyle: "SOLAR_NOVA", label: "☀️ 태양계 중심 항성 오라" }
 };
 
-const NAME_SKILLS = {
-  "JACKPOT": { title: "🎰 777 잭팟 슬롯", cd: 25, desc: "[F] 25초 쿨타임: 15초간 행운 1.5배 + 777 코인 즉석 당첨!", type: "JACKPOT_ROLL" },
-  "FLYING DUTCHMAN": { title: "🏴‍☠️ 유령선 함포 사격", cd: 16, desc: "[F] 16초 쿨타임: 유령선 대포 5연발 폭격!", type: "SHIP_CANNON" },
-  "ANCHOR : ABYSS": { title: "⚓ 심해의 거대 닻 투하", cd: 15, desc: "[F] 15초 쿨타임: 초대형 닻을 내리꽂아 광역 충격파!", type: "ANCHOR_SMASH" },
-  "STARSHIP : APOLLO": { title: "🚀 아폴로 로켓 부스터", cd: 18, desc: "[F] 18초 쿨타임: 유도 로켓 4발 발사 & 이속 1.8배!", type: "ROCKET_BOOST" },
-  "COZY SANCTUARY": { title: "🏡 따스한 휴식의 축복", cd: 22, desc: "[F] 22초 쿨타임: 15초간 행운 1.35배 & 주변 별 조각 소환!", type: "COZY_REST" },
-  "BLACKHOLE": { title: "🕳️ 중력 붕괴", cd: 22, desc: "[F] 22초 쿨타임: 맵 전체 별 조각 흡수 & 블랙홀 폭발!", type: "BLACKHOLE_PULL" },
-  "KRONOS": { title: "⏳ 시간 가속", cd: 28, desc: "[F] 28초 쿨타임: 15초간 뽑기 속도 2배 & 행운 1.6배!", type: "TIME_ACCEL" },
-  "SOL": { title: "👑 태양신의 창세", cd: 30, desc: "[F] 30초 쿨타임: 초신성 폭발 + 15초간 행운 2.5배!", type: "SOL_GENESIS" },
-  "CREATOR : ORIGIN": { title: "🌌 창조주의 권능", cd: 30, desc: "[F] 30초 쿨타임: 20초간 행운 3.0배 + 초고속 뽑기!", type: "CREATOR_OVERDRIVE" }
+// [F] 궁극기 정의 (이름 맞춤형 + 압도적 스케일 연출)
+const ULTIMATE_SKILLS = {
+  "JACKPOT": { title: "🎰 777 피버 잭팟 러시", cd: 22, desc: "[F] 22초 쿨타임: 15초간 행운 1.6배 + 1,000 코인 & 황금 코인 폭격!", type: "JACKPOT_RUSH" },
+  "ZEUS": { title: "⚡ 제우스의 12연속 천벌", cd: 16, desc: "[F] 16초 쿨타임: 전방 12연속 초고압 낙뢰 폭격 + 12초간 이속 1.6배!", type: "ZEUS_ULT" },
+  "LIGHTNING": { title: "⚡ 뇌신의 심판 낙뢰", cd: 14, desc: "[F] 14초 쿨타임: 연속 6회 초고압 번개 낙하!", type: "ZEUS_ULT" },
+  "FLYING DUTCHMAN": { title: "🏴‍☠️ 유령 함대 총공격", cd: 16, desc: "[F] 16초 쿨타임: 유령선 대포 9연발 일제사격!", type: "SHIP_ULT" },
+  "ANCHOR : ABYSS": { title: "⚓ 심해 군주의 거대 닻 투하", cd: 15, desc: "[F] 15초 쿨타임: 초대형 닻 3연속 낙하 광역 붕괴!", type: "ANCHOR_ULT" },
+  "STARSHIP : APOLLO": { title: "🚀 아폴로 궤도 폭격 & 부스터", cd: 18, desc: "[F] 18초 쿨타임: 유도 로켓 8연발 폭격 & 15초간 행운 1.4배!", type: "ROCKET_ULT" },
+  "COZY SANCTUARY": { title: "🏡 성소의 따스한 별빛 축복", cd: 20, desc: "[F] 20초 쿨타임: 15초간 행운 1.45배 & 맵에 황금 별 조각 대량 소환!", type: "COZY_ULT" },
+  "BLACKHOLE": { title: "🕳️ 초거대 특이점 붕괴", cd: 20, desc: "[F] 20초 쿨타임: 맵 전체 별 조각 즉시 흡수 & 블랙홀 대폭발!", type: "BLACKHOLE_ULT" },
+  "KRONOS": { title: "⏳ 크로노스 시간 정지 & 가속", cd: 25, desc: "[F] 25초 쿨타임: 15초간 뽑기 속도 2.2배 + 행운 1.75배!", type: "KRONOS_ULT" },
+  "EXCALIBUR": { title: "⚔️ 엑스칼리버 성검 강림", cd: 18, desc: "[F] 18초 쿨타임: 하늘에서 성검 15자루가 꽂히는 광역 심판!", type: "SWORD_ULT" },
+  "ARCHANGEL": { title: "👼 대천사의 천상 심판", cd: 22, desc: "[F] 22초 쿨타임: 빛의 기둥 폭격 + 15초간 행운 1.9배!", type: "SOL_ULT" },
+  "OMEGA": { title: "💠 오메가 차원 붕괴", cd: 24, desc: "[F] 24초 쿨타임: 전방위 차원 파동 + 15초간 행운 2.1배!", type: "SOL_ULT" },
+  "SOL": { title: "👑 태양신 SOL : 창세의 빛", cd: 28, desc: "[F] 28초 쿨타임: 초거대 태양 폭발 + 15초간 행운 2.6배!", type: "SOL_ULT" },
+  "CREATOR : ORIGIN": { title: "🌌 창조주의 권능 : 오리진", cd: 28, desc: "[F] 28초 쿨타임: 20초간 행운 3.2배 + 초고속 뽑기 + 전방위 별폭풍!", type: "CREATOR_ULT" }
 };
 
 const DEFAULT_ARCHS = ["CELESTIAL_THRONE", "GIGANTIC_SWORDS", "SOLAR_SYSTEM", "SERAPH_CATHEDRAL", "BLACKHOLE_SINGULARITY", "CHRONO_ASTRONOMY", "CRYSTAL_CITADEL"];
 const EXCLUSIVE_ATK_POOL = [
   { name: "🌸 만개하는 벚꽃 폭풍", style: "SAKURA_STORM" },
-  { name: "🌈 프리즘 무지개 광선", style: "PRISM_RAY" },
+  { name: "🌈 프리즘 무지개 다중 광선", style: "PRISM_RAY" },
   { name: "⚔️ 하늘에서 떨어지는 성검비", style: "SWORD_RAIN" },
   { name: "🚀 유도 로켓 불꽃놀이", style: "ROCKET_BARRAGE" },
   { name: "⏳ 거대 황금 톱니바퀴 사출", style: "CHRONO_GEAR" },
@@ -434,10 +453,28 @@ const AURAS = RAW_NAMES.map((fullName, i) => {
   else if (rarity >= 100) { tier = "RARE"; cutsceneMs = 0; }
 
   const concept = CREATIVE_CONCEPTS[fullName] || CREATIVE_CONCEPTS[baseKey] || null;
-  const skill = NAME_SKILLS[fullName] || NAME_SKILLS[baseKey] || null;
+  const skill = ULTIMATE_SKILLS[fullName] || ULTIMATE_SKILLS[baseKey] || null;
 
-  // 안 좋은 오라(BASIC, RARE 등 일반 하위 오라)에는 공격 없음!
-  // 오직 EPIC(1/5,000) 이상이거나 참신한 컨셉 오라만 전용 공격 보유!
+  // 등급별 패시브 능력 (장착만 해도 발동!)
+  let passive = null;
+  if (rarity >= 1000000) {
+    passive = {
+      speedMult: 1.55, magnetRange: 28, autoCoinsPerSec: Math.floor(Math.log10(rarity) * 4), luckMult: 1.25,
+      desc: `패시브: 이속 +55% | 광역 별자석(28m) | 초당 +${Math.floor(Math.log10(rarity) * 4)}코인 | 행운 1.25x`
+    };
+  } else if (rarity >= 50000) {
+    passive = {
+      speedMult: 1.38, magnetRange: 18, autoCoinsPerSec: 8, luckMult: 1.15,
+      desc: `패시브: 이속 +38% | 별자석(18m) | 초당 +8코인 | 행운 1.15x`
+    };
+  } else if (rarity >= 5000 || concept) {
+    passive = {
+      speedMult: 1.22, magnetRange: 11, autoCoinsPerSec: 3, luckMult: 1.08,
+      desc: `패시브: 이속 +22% | 별자석(11m) | 초당 +3코인 | 행운 1.08x`
+    };
+  }
+
+  // 안 좋은 오라는 공격 없음, EPIC 이상 또는 컨셉 오라만 전용 공격 보유
   const canAttack = rarity >= 5000 || Boolean(concept);
   let atkInfo = null;
   if (canAttack) {
@@ -448,7 +485,7 @@ const AURAS = RAW_NAMES.map((fullName, i) => {
     }
   }
 
-  const scale = rarity < 100 ? 0.85 : (rarity < 5000 ? 1.35 : (rarity < 100000 ? 2.1 : (rarity < 10000000 ? 3.0 : 4.0)));
+  const scale = rarity < 100 ? 0.9 : (rarity < 5000 ? 1.4 : (rarity < 100000 ? 2.15 : (rarity < 10000000 ? 3.1 : 4.2)));
 
   return {
     id: 'aura_' + i,
@@ -462,10 +499,11 @@ const AURAS = RAW_NAMES.map((fullName, i) => {
     pose: concept ? concept.pose : (rarity >= 2500 ? "FLOAT" : "NORMAL"),
     conceptLabel: concept ? concept.label : null,
     isCreative: Boolean(concept),
+    passive,
     skill,
     canAttack,
     atkInfo,
-    atkPower: Math.max(40, Math.floor(Math.pow(rarity, 0.44) * 12)),
+    atkPower: Math.max(50, Math.floor(Math.pow(rarity, 0.45) * 15)),
     sell: Math.max(2, Math.floor(Math.pow(rarity, 0.56))),
     scale,
     cutsceneMs
@@ -500,10 +538,10 @@ const GAUNTLETS = [
 }));
 
 const WEATHERS = [
-  { id: 'clear', name: '☀️ 별빛 맑음', desc: '기본 확률 적용 중', mult: 1.0, sky: 0x091126 },
-  { id: 'aurora', name: '🌌 에메랄드 오로라', desc: '전체 행운 +1.5배 상승', mult: 1.5, sky: 0x062926 },
-  { id: 'starfall', name: '🌠 은하수 유성우', desc: '전체 행운 +2.0배 & 별조각 2배', mult: 2.0, sky: 0x180c3d },
-  { id: 'eclipse', name: '🌑 붉은 개기일식', desc: '전체 행운 +3.2배 폭증', mult: 3.2, sky: 0x2b0710 }
+  { id: 'clear', name: '☀️ 별빛 맑음', desc: '기본 확률 적용 중', mult: 1.0, sky: 0x070d1f },
+  { id: 'aurora', name: '🌌 에메랄드 오로라', desc: '전체 행운 +1.5배 상승', mult: 1.5, sky: 0x052422 },
+  { id: 'starfall', name: '🌠 은하수 유성우', desc: '전체 행운 +2.0배 & 별조각 2배', mult: 2.0, sky: 0x150a36 },
+  { id: 'eclipse', name: '🌑 붉은 개기일식', desc: '전체 행운 +3.2배 폭증', mult: 3.2, sky: 0x26060e }
 ];
 
 const QUESTS = [
@@ -520,9 +558,9 @@ let state = {
   craftedGears: [], equippedGear: null, discovered: ['aura_0'], claimedQuests: [], autoDeleteBelow: 0
 };
 
-function saveGame() { localStorage.setItem('sols_creative_320_v9', JSON.stringify(state)); }
+function saveGame() { localStorage.setItem('sols_overdrive_320_v10', JSON.stringify(state)); }
 function loadGame() {
-  const s = localStorage.getItem('sols_creative_320_v9');
+  const s = localStorage.getItem('sols_overdrive_320_v10');
   if (s) { try { state = { ...state, ...JSON.parse(s) }; } catch (e) {} }
 }
 function exportSave() { prompt("세이브 코드 복사:", btoa(encodeURIComponent(JSON.stringify(state)))); }
@@ -534,68 +572,110 @@ function importSave() {
 function setAutoDelete(v) { state.autoDeleteBelow = Number(v); saveGame(); }
 
 /* =========================================================
-   3. 3D 판타지 맵 & 허수아비
+   3. 웅장한 하늘 신전 & 수정 협곡 3D 맵
    ========================================================= */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x091126);
-scene.fog = new THREE.FogExp2(0x091126, 0.0032);
+scene.background = new THREE.Color(0x070d1f);
+scene.fog = new THREE.FogExp2(0x070d1f, 0.0028);
 
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1200);
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1400);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 document.getElementById('game-container').appendChild(renderer.domElement);
 
-scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
-const dirLight = new THREE.DirectionalLight(0xfef08a, 0.9);
-dirLight.position.set(80, 150, 80); dirLight.castShadow = true; scene.add(dirLight);
-const playerLight = new THREE.PointLight(0xffffff, 2.5, 45);
+scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+const dirLight = new THREE.DirectionalLight(0xfef08a, 1.0);
+dirLight.position.set(90, 170, 90); dirLight.castShadow = true; scene.add(dirLight);
+const playerLight = new THREE.PointLight(0xffffff, 2.8, 55);
 scene.add(playerLight);
 
+// 밤하늘 은하수 & 성운 링
 const starGeo = new THREE.BufferGeometry();
-const starPos = new Float32Array(1500 * 3);
-for (let i = 0; i < 1500; i++) {
-  starPos[i * 3] = (Math.random() - 0.5) * 900;
-  starPos[i * 3 + 1] = 40 + Math.random() * 280;
-  starPos[i * 3 + 2] = (Math.random() - 0.5) * 900;
+const starPos = new Float32Array(2200 * 3);
+for (let i = 0; i < 2200; i++) {
+  starPos[i * 3] = (Math.random() - 0.5) * 1100;
+  starPos[i * 3 + 1] = 35 + Math.random() * 340;
+  starPos[i * 3 + 2] = (Math.random() - 0.5) * 1100;
 }
 starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.1, transparent: true, opacity: 0.85 })));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.25, transparent: true, opacity: 0.9 })));
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshStandardMaterial({ color: 0x0f292e, roughness: 0.8 }));
+// 하늘 위 거대 천체 고리
+const skyHalo = new THREE.Mesh(
+  new THREE.RingGeometry(140, 152, 64),
+  new THREE.MeshBasicMaterial({ color: 0x6c5ce7, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+);
+skyHalo.rotation.x = Math.PI / 2.3; skyHalo.position.set(0, 160, -120);
+scene.add(skyHalo);
+
+// 대리석 패턴 광장 바닥 + 회전하는 마법진
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(460, 460),
+  new THREE.MeshStandardMaterial({ color: 0x0d1b2a, roughness: 0.65, metalness: 0.15 })
+);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-const altarBase = new THREE.Mesh(new THREE.CylinderGeometry(22, 24, 0.8, 36), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-altarBase.position.y = 0.4; scene.add(altarBase);
-const altarInner = new THREE.Mesh(new THREE.CylinderGeometry(15, 16, 0.8, 36), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-altarInner.position.y = 1.0; scene.add(altarInner);
+// 중앙 성소 제단 & 회전하는 마법진
+const altarOuter = new THREE.Mesh(new THREE.CylinderGeometry(24, 26, 0.6, 48), new THREE.MeshStandardMaterial({ color: 0x1b263b, metalness: 0.4 }));
+altarOuter.position.y = 0.3; scene.add(altarOuter);
+const altarInner = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 0.6, 48), new THREE.MeshStandardMaterial({ color: 0x27374d, metalness: 0.5 }));
+altarInner.position.y = 0.9; scene.add(altarInner);
 
+const sanctumMagicRing = new THREE.Mesh(
+  new THREE.RingGeometry(12.5, 14.2, 48),
+  new THREE.MeshBasicMaterial({ color: 0x7c6cf0, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+);
+sanctumMagicRing.rotation.x = -Math.PI / 2; sanctumMagicRing.position.y = 1.22;
+scene.add(sanctumMagicRing);
+
+// 신전 기둥 + 상단 부유 크리스탈
+const shrineCrystals = [];
 for (let i = 0; i < 8; i++) {
   const a = (i / 8) * Math.PI * 2;
-  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, 12, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-  col.position.set(Math.cos(a) * 19, 6, Math.sin(a) * 19); scene.add(col);
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.1, 13, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.3 }));
+  col.position.set(Math.cos(a) * 20, 6.5, Math.sin(a) * 20); scene.add(col);
+  const cry = new THREE.Mesh(new THREE.OctahedronGeometry(1.1), new THREE.MeshBasicMaterial({ color: 0xa29bfe }));
+  cry.position.set(Math.cos(a) * 20, 14.8, Math.sin(a) * 20); scene.add(cry);
+  shrineCrystals.push(cry);
 }
 
-for (let i = 0; i < 140; i++) {
-  const rx = (Math.random() - 0.5) * 390, rz = (Math.random() - 0.5) * 390;
-  if (Math.hypot(rx, rz) < 35) continue;
-  const tree = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.65, 3.5, 8), new THREE.MeshStandardMaterial({ color: 0x3e2723 }));
-  trunk.position.y = 1.75; tree.add(trunk);
-  const leafCol = [0x00b894, 0x0984e3, 0xa29bfe, 0xfd79a8][i % 4];
-  const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.8, 1), new THREE.MeshStandardMaterial({ color: leafCol }));
-  crown.position.y = 5.2; tree.add(crown);
-  tree.position.set(rx, 0, rz); scene.add(tree);
+// 외곽 발광 수정 클러스터 & 판타지 숲
+for (let i = 0; i < 160; i++) {
+  const rx = (Math.random() - 0.5) * 410, rz = (Math.random() - 0.5) * 410;
+  if (Math.hypot(rx, rz) < 36) continue;
+  if (i % 3 === 0) {
+    // 발광 수정 군락
+    const cGrp = new THREE.Group();
+    const cCol = [0x00cec9, 0xa29bfe, 0xff7675, 0xffeaa7][i % 4];
+    for (let k = 0; k < 3; k++) {
+      const shard = new THREE.Mesh(new THREE.ConeGeometry(0.8 + k * 0.2, 4.5 + k * 1.5, 6), new THREE.MeshStandardMaterial({ color: cCol, emissive: cCol, emissiveIntensity: 0.45 }));
+      shard.position.set((k - 1) * 0.9, 2.2, (k % 2) * 0.6);
+      shard.rotation.z = (k - 1) * 0.22;
+      cGrp.add(shard);
+    }
+    cGrp.position.set(rx, 0, rz); scene.add(cGrp);
+  } else {
+    // 판타지 발광 나무
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.7, 4.0, 8), new THREE.MeshStandardMaterial({ color: 0x2d1e2f }));
+    trunk.position.y = 2.0; tree.add(trunk);
+    const leafCol = [0x00b894, 0x0984e3, 0xbe2edd, 0xfd79a8][i % 4];
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(3.1, 1), new THREE.MeshStandardMaterial({ color: leafCol, emissive: leafCol, emissiveIntensity: 0.15 }));
+    crown.position.y = 5.8; tree.add(crown);
+    tree.position.set(rx, 0, rz); scene.add(tree);
+  }
 }
 
+// 훈련용 수정 허수아비 6기
 const dummies = [];
-[[-14, 14], [14, 14], [-26, 0], [26, 0], [-18, -22], [18, -22]].forEach(([dx, dz], idx) => {
+[[-15, 15], [15, 15], [-28, 0], [28, 0], [-19, -23], [19, -23]].forEach(([dx, dz], idx) => {
   const grp = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 3.6, 8), new THREE.MeshStandardMaterial({ color: 0x6c5ce7, emissive: 0x341f97, emissiveIntensity: 0.4 }));
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 3.8, 8), new THREE.MeshStandardMaterial({ color: 0x6c5ce7, emissive: 0x341f97, emissiveIntensity: 0.5 }));
   body.position.y = 2.0;
-  const head = new THREE.Mesh(new THREE.OctahedronGeometry(1.1), new THREE.MeshBasicMaterial({ color: 0xa29bfe, wireframe: true }));
-  head.position.y = 4.6;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.1, 24), new THREE.MeshBasicMaterial({ color: 0xff7675, side: THREE.DoubleSide }));
+  const head = new THREE.Mesh(new THREE.OctahedronGeometry(1.15), new THREE.MeshBasicMaterial({ color: 0x00cec9, wireframe: true }));
+  head.position.y = 4.7;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.3, 24), new THREE.MeshBasicMaterial({ color: 0xff7675, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08;
   grp.add(body, head, ring);
   grp.position.set(dx, 0, dz);
@@ -604,52 +684,67 @@ const dummies = [];
 });
 
 /* =========================================================
-   4. R6 아바타 & NPC
+   4. 고퀄리티 판타지 전사 아바타 (휘날리는 망토 + 룬 갑주)
    ========================================================= */
-function createRobloxAvatar(shirtColor, pantsColor, accentColor) {
+function createHeroAvatar(armorColor, cloakColor, glowColor) {
   const group = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.4 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.5 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.6 });
-  const accMat = new THREE.MeshBasicMaterial({ color: accentColor });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.35 });
+  const armorMat = new THREE.MeshStandardMaterial({ color: armorColor, metalness: 0.65, roughness: 0.25 });
+  const trimMat = new THREE.MeshBasicMaterial({ color: glowColor });
+  const cloakMat = new THREE.MeshStandardMaterial({ color: cloakColor, side: THREE.DoubleSide, roughness: 0.7 });
 
-  const bodyRig = new THREE.Group(); // 앉기/탑승 시 위치 조절용 리그
+  const bodyRig = new THREE.Group();
   group.add(bodyRig);
 
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.45, 0.65), shirtMat);
+  // 갑주 상체 + 어깨 견갑 + 룬 코어
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.48, 0.7), armorMat);
   torso.position.y = 2.15; bodyRig.add(torso);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), skinMat);
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.26), trimMat);
+  core.position.set(0, 2.25, 0.38); bodyRig.add(core);
+
+  const shL = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.45, 0.8), armorMat);
+  shL.position.set(-0.95, 2.82, 0); shL.rotation.z = 0.2; bodyRig.add(shL);
+  const shR = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.45, 0.8), armorMat);
+  shR.position.set(0.95, 2.82, 0); shR.rotation.z = -0.2; bodyRig.add(shR);
+
+  // 등 뒤에서 휘날리는 망토
+  const cloak = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.2), cloakMat);
+  cloak.position.set(0, 1.75, -0.42); cloak.rotation.x = 0.16;
+  bodyRig.add(cloak);
+
+  // 머리 & 스타일리시 헤어 & 발광 바이저
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.94), skinMat);
   head.position.y = 3.42; bodyRig.add(head);
-  const hair = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.32, 1.02), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-  hair.position.y = 3.82; bodyRig.add(hair);
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.24, 0.14), accMat);
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.38, 1.04), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+  hair.position.y = 3.84; bodyRig.add(hair);
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.14), trimMat);
   visor.position.set(0, 3.45, 0.46); bodyRig.add(visor);
 
-  const lArm = new THREE.Group(); lArm.position.set(-0.92, 2.75, 0);
-  const lArmM = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.35, 0.48), skinMat); lArmM.position.y = -0.58; lArm.add(lArmM);
+  const lArm = new THREE.Group(); lArm.position.set(-0.94, 2.75, 0);
+  const lArmM = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.46), skinMat); lArmM.position.y = -0.58; lArm.add(lArmM);
   bodyRig.add(lArm);
 
-  const rArm = new THREE.Group(); rArm.position.set(0.92, 2.75, 0);
-  const rArmM = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.35, 0.48), skinMat); rArmM.position.y = -0.58; rArm.add(rArmM);
+  const rArm = new THREE.Group(); rArm.position.set(0.94, 2.75, 0);
+  const rArmM = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.46), skinMat); rArmM.position.y = -0.58; rArm.add(rArmM);
   bodyRig.add(rArm);
 
   const lLeg = new THREE.Group(); lLeg.position.set(-0.34, 1.4, 0);
-  const lLegM = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.4, 0.56), pantsMat); lLegM.position.y = -0.7; lLeg.add(lLegM);
+  const lLegM = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.4, 0.54), armorMat); lLegM.position.y = -0.7; lLeg.add(lLegM);
   bodyRig.add(lLeg);
 
   const rLeg = new THREE.Group(); rLeg.position.set(0.34, 1.4, 0);
-  const rLegM = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.4, 0.56), pantsMat); rLegM.position.y = -0.7; rLeg.add(rLegM);
+  const rLegM = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.4, 0.54), armorMat); rLegM.position.y = -0.7; rLeg.add(rLegM);
   bodyRig.add(rLeg);
 
-  return { group, bodyRig, lArm, rArm, lLeg, rLeg, accMat };
+  return { group, bodyRig, cloak, lArm, rArm, lLeg, rLeg, trimMat };
 }
 
-const avatar = createRobloxAvatar(0x1e293b, 0x0f172a, 0x38bdf8);
+const avatar = createHeroAvatar(0x1e293b, 0x312e81, 0x38bdf8);
 const character = avatar.group;
-character.position.set(0, 1.4, 5);
+character.position.set(0, 1.2, 6);
 scene.add(character);
 
-const gauntletMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.65, 0.62), new THREE.MeshStandardMaterial({ color: 0xfdcb6e, emissive: 0xfdcb6e, emissiveIntensity: 0.8 }));
+const gauntletMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.65, 0.62), new THREE.MeshStandardMaterial({ color: 0xfdcb6e, emissive: 0xfdcb6e, emissiveIntensity: 0.85 }));
 gauntletMesh.position.y = -1.05; gauntletMesh.visible = false;
 avatar.rArm.add(gauntletMesh);
 
@@ -661,26 +756,26 @@ function updateGauntletVisual() {
 }
 
 const NPCS = [
-  { id: 'shop', name: '🧪 연금술사 루나', x: -10, z: -6, color: 0xa29bfe, text: '행운 물약과 천상의 비약을 판매합니다.', modal: 'shop-modal' },
-  { id: 'craft', name: '🧤 대장장이 불칸', x: 10, z: -6, color: 0xff7675, text: '강력한 행운 건틀릿 20종을 제작할 수 있습니다.', modal: 'craft-modal' },
-  { id: 'quest', name: '📜 현자 솔론', x: 0, z: -10, color: 0xffeaa7, text: '탐험 및 전투 업적 보상을 수령하세요.', modal: 'quest-modal' }
+  { id: 'shop', name: '🧪 연금술사 루나', x: -11, z: -6, color: 0xa29bfe, text: '행운 물약과 천상의 비약을 판매합니다.', modal: 'shop-modal' },
+  { id: 'craft', name: '🧤 대장장이 불칸', x: 11, z: -6, color: 0xff7675, text: '강력한 행운 건틀릿 20종을 제작할 수 있습니다.', modal: 'craft-modal' },
+  { id: 'quest', name: '📜 현자 솔론', x: 0, z: -11, color: 0xffeaa7, text: '탐험 및 전투 업적 보상을 수령하세요.', modal: 'quest-modal' }
 ];
 NPCS.forEach(n => {
-  const obj = createRobloxAvatar(0x312e81, 0x1e1b4b, n.color);
-  obj.group.position.set(n.x, 1.4, n.z); obj.group.lookAt(0, 1.4, 5);
-  const pad = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.7, 24), new THREE.MeshBasicMaterial({ color: n.color, side: THREE.DoubleSide }));
+  const obj = createHeroAvatar(0x312e81, 0x1e1b4b, n.color);
+  obj.group.position.set(n.x, 1.2, n.z); obj.group.lookAt(0, 1.2, 6);
+  const pad = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.85, 24), new THREE.MeshBasicMaterial({ color: n.color, side: THREE.DoubleSide }));
   pad.rotation.x = -Math.PI / 2; pad.position.y = 0.05; obj.group.add(pad);
   scene.add(obj.group); n.mesh = obj.group;
 });
 
 /* =========================================================
-   5. 참신한 3D 오라 조형 빌더 (배 탑승, 닻 올라타기, 로켓, 아늑한 집 등!)
+   5. 초고밀도 3D 오라 빌더 (다층 마법진 + 상공 부유 입자 + 컨셉 조형)
    ========================================================= */
 const auraRoot = new THREE.Group();
 character.add(auraRoot);
 let animObjects = [];
 
-function buildCreative3DAura(aura) {
+function buildHighEnd3DAura(aura) {
   while (auraRoot.children.length > 0) auraRoot.remove(auraRoot.children[0]);
   animObjects = [];
   avatar.bodyRig.position.set(0, 0, 0);
@@ -688,177 +783,161 @@ function buildCreative3DAura(aura) {
   const c1 = new THREE.Color(aura.color);
   const c2 = new THREE.Color(aura.subColor);
   playerLight.color.copy(c1);
-  playerLight.intensity = 2.2 + aura.scale * 1.4;
-  avatar.accMat.color.copy(c1);
+  playerLight.intensity = 2.5 + aura.scale * 1.6;
+  avatar.trimMat.color.copy(c1);
 
-  const glow1 = (op = 0.88) => new THREE.MeshBasicMaterial({ color: c1, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+  const glow1 = (op = 0.9) => new THREE.MeshBasicMaterial({ color: c1, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
   const glow2 = (op = 0.85) => new THREE.MeshBasicMaterial({ color: c2, transparent: true, opacity: op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-  const metal = new THREE.MeshStandardMaterial({ color: c1, emissive: c1, emissiveIntensity: 0.65, metalness: 0.8, roughness: 0.2 });
+  const metal = new THREE.MeshStandardMaterial({ color: c1, emissive: c1, emissiveIntensity: 0.75, metalness: 0.85, roughness: 0.15 });
 
   const s = aura.scale;
   const arch = aura.archetype;
 
+  // 1. 공통 바닥 다중 회전 마법진 + 상승하는 별빛 파티클
+  for (let r = 0; r < 3; r++) {
+    const rad = (1.6 + r * 0.95) * s;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(rad - 0.16, rad, 6 + r * 8), r % 2 === 0 ? glow1(0.88) : glow2(0.78));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08 + r * 0.05;
+    auraRoot.add(ring);
+    animObjects.push({ mesh: ring, type: 'spinZ', speed: (r % 2 === 0 ? 1 : -1) * 0.025 });
+  }
+
+  // 캐릭터 주변을 나선형으로 감싸며 떠오르는 룬 스파크 14개
+  const sparkCount = Math.min(24, 6 + Math.floor(s * 4));
+  for (let sp = 0; sp < sparkCount; sp++) {
+    const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.18 * Math.min(2, s)), sp % 2 === 0 ? glow1(0.95) : glow2(0.95));
+    auraRoot.add(spark);
+    animObjects.push({
+      mesh: spark, type: 'helix',
+      angle: (sp / sparkCount) * Math.PI * 2,
+      radius: (1.5 + (sp % 3) * 0.7) * s,
+      heightOffset: (sp / sparkCount) * (3.5 * s),
+      maxH: 3.8 * s, speed: 0.035
+    });
+  }
+
+  // 2. 컨셉별 고유 3D 아키타입 조형
   if (arch === "PIRATE_SHIP") {
-    // ⛵ 유령 해적선 / 범선을 타고 항해하는 오라!
     avatar.bodyRig.position.set(0, 1.6, 0.8);
     const ship = new THREE.Group();
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.4, 8.2), new THREE.MeshStandardMaterial({ color: 0x3e2723, emissive: c1, emissiveIntensity: 0.2 }));
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.4, 8.2), new THREE.MeshStandardMaterial({ color: 0x3e2723, emissive: c1, emissiveIntensity: 0.25 }));
     hull.position.y = 0.9;
     const bow = new THREE.Mesh(new THREE.ConeGeometry(2.4, 3.0, 4), new THREE.MeshStandardMaterial({ color: 0x4e342e }));
     bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.position.set(0, 1.0, 5.2);
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.5, 8), new THREE.MeshStandardMaterial({ color: 0x2d1b18 }));
     mast.position.set(0, 4.5, -0.8);
-    const sail = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.2), glow1(0.75));
+    const sail = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.2), glow1(0.78));
     sail.position.set(0, 5.2, -0.6);
-    const waterWave = new THREE.Mesh(new THREE.RingGeometry(3.8, 5.4, 32), glow2(0.7));
-    waterWave.rotation.x = -Math.PI / 2; waterWave.position.y = 0.1;
-    ship.add(hull, bow, mast, sail, waterWave);
-    auraRoot.add(ship);
+    ship.add(hull, bow, mast, sail); auraRoot.add(ship);
     animObjects.push({ mesh: ship, type: 'rockShip' });
   } else if (arch === "GIANT_ANCHOR") {
-    // ⚓ 거대한 닻(Anchor) 위에 올라탄 오라!
     avatar.bodyRig.position.set(0, 3.2, 0);
     const anchor = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 5.2, 12), metal);
-    shaft.position.y = 2.6;
-    const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 3.2, 12), metal);
-    crossBar.rotation.z = Math.PI / 2; crossBar.position.y = 4.2;
-    const hook = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.3, 10, 24, Math.PI), metal);
-    hook.rotation.z = Math.PI; hook.position.y = 2.3;
-    const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.15, 10, 24), glow2(0.95));
-    topRing.position.y = 5.5;
-    const waterRing = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.8, 32), glow1(0.75));
-    waterRing.rotation.x = -Math.PI / 2; waterRing.position.y = 0.1;
-    anchor.add(shaft, crossBar, hook, topRing, waterRing);
-    auraRoot.add(anchor);
-    animObjects.push({ mesh: waterRing, type: 'spinZ', speed: 0.03 });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 5.2, 12), metal); shaft.position.y = 2.6;
+    const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 3.2, 12), metal); crossBar.rotation.z = Math.PI / 2; crossBar.position.y = 4.2;
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.3, 10, 24, Math.PI), metal); hook.rotation.z = Math.PI; hook.position.y = 2.3;
+    const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.15, 10, 24), glow2(0.95)); topRing.position.y = 5.5;
+    anchor.add(shaft, crossBar, hook, topRing); auraRoot.add(anchor);
   } else if (arch === "SPACE_ROCKET") {
-    // 🚀 화염을 뿜으며 이륙하는 우주 로켓에 탑승한 오라!
     avatar.bodyRig.position.set(0, 2.4, 0.9);
     const rocket = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 5.5, 20), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.6 }));
-    body.position.set(0, 3.4, -0.6);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.2, 20), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-    nose.position.set(0, 7.2, -0.6);
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.2, 16), glow1(0.92));
-    flame.rotation.x = Math.PI; flame.position.set(0, -0.2, -0.6);
-    rocket.add(body, nose, flame);
-    auraRoot.add(rocket);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 5.5, 20), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.7 })); body.position.set(0, 3.4, -0.6);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.2, 20), new THREE.MeshStandardMaterial({ color: 0xef4444 })); nose.position.set(0, 7.2, -0.6);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(1.15, 3.4, 16), glow1(0.95)); flame.rotation.x = Math.PI; flame.position.set(0, -0.2, -0.6);
+    rocket.add(body, nose, flame); auraRoot.add(rocket);
     animObjects.push({ mesh: flame, type: 'pulseFlame' });
   } else if (arch === "COZY_HOUSE") {
-    // 🏡 아늑한 오두막 집 & 소파에서 휴식하는 오라!
     avatar.bodyRig.position.set(0, 0.45, 0.3);
     const house = new THREE.Group();
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.3, 5.2), new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
-    floor.position.y = 0.15;
-    const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.4), new THREE.MeshStandardMaterial({ color: 0xd63031 }));
-    sofa.position.set(0, 0.75, 0);
-    const roofL = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 5.6), new THREE.MeshStandardMaterial({ color: 0x8d6e63 }));
-    roofL.position.set(-1.5, 5.2, 0); roofL.rotation.z = 0.65;
-    const roofR = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 5.6), new THREE.MeshStandardMaterial({ color: 0x8d6e63 }));
-    roofR.position.set(1.5, 5.2, 0); roofR.rotation.z = -0.65;
-    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), glow1(0.95));
-    lantern.position.set(0, 4.3, 1.8);
-    house.add(floor, sofa, roofL, roofR, lantern);
-    auraRoot.add(house);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.3, 5.2), new THREE.MeshStandardMaterial({ color: 0x5d4037 })); floor.position.y = 0.15;
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.4), new THREE.MeshStandardMaterial({ color: 0xd63031 })); sofa.position.set(0, 0.75, 0);
+    const roofL = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 5.6), new THREE.MeshStandardMaterial({ color: 0x8d6e63 })); roofL.position.set(-1.5, 5.2, 0); roofL.rotation.z = 0.65;
+    const roofR = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 5.6), new THREE.MeshStandardMaterial({ color: 0x8d6e63 })); roofR.position.set(1.5, 5.2, 0); roofR.rotation.z = -0.65;
+    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), glow1(0.95)); lantern.position.set(0, 4.3, 1.8);
+    house.add(floor, sofa, roofL, roofR, lantern); auraRoot.add(house);
   } else if (arch === "ROCK_STAGE") {
-    // 🎸 록스타 무대 & 대형 앰프 스피커 오라!
     avatar.bodyRig.position.set(0, 0.5, 0);
-    const stage = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 0.5, 24), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-    stage.position.y = 0.25;
+    const stage = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 0.5, 24), new THREE.MeshStandardMaterial({ color: 0x111827 })); stage.position.y = 0.25;
     const ampL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.8, 1.1), metal); ampL.position.set(-2.2, 1.6, -1.4);
     const ampR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.8, 1.1), metal); ampR.position.set(2.2, 1.6, -1.4);
-    const noteRing = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.1, 32), glow1(0.85));
-    noteRing.rotation.x = -Math.PI / 2; noteRing.position.y = 0.1;
-    auraRoot.add(stage, ampL, ampR, noteRing);
-    animObjects.push({ mesh: noteRing, type: 'spinZ', speed: 0.04 });
-  } else if (arch === "SAKURA_GARDEN") {
-    // 🌸 만개한 벚꽃 나무와 흩날리는 꽃잎 오라!
-    for (let i = 0; i < 16; i++) {
-      const petal = new THREE.Mesh(new THREE.CircleGeometry(0.32, 5), glow1(0.9));
-      auraRoot.add(petal);
-      animObjects.push({ mesh: petal, type: 'orbit', angle: (i / 16) * Math.PI * 2, radius: 1.8 + (i % 3) * 0.8, speed: 0.03 + (i % 4) * 0.005, fixedY: 0.8 + (i % 5) * 0.85 });
+    auraRoot.add(stage, ampL, ampR);
+  } else if (arch === "CELESTIAL_THRONE") {
+    avatar.bodyRig.position.set(0, 0.7, 0.3);
+    const throne = new THREE.Group(); throne.position.set(0, 0.4, -0.5);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 1.8), metal); seat.position.y = 0.5;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.6 * Math.min(2, s), 4.8 * Math.min(2, s), 0.35), metal); back.position.set(0, 2.4, -0.8);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.6 * Math.min(2, s), 0.15, 12, 48), glow1(0.95)); halo.position.set(0, 3.2, -0.9);
+    throne.add(seat, back, halo); auraRoot.add(throne);
+    animObjects.push({ mesh: halo, type: 'spinZ', speed: 0.025 });
+  } else if (arch === "GIGANTIC_SWORDS") {
+    for (let i = 0; i < 8; i++) {
+      const sw = new THREE.Group();
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32 * s, 5.4 * s, 0.08), metal); blade.position.y = 2.4 * s;
+      sw.add(blade); sw.rotation.x = 0.4; auraRoot.add(sw);
+      animObjects.push({ mesh: sw, type: 'orbit', angle: (i / 8) * Math.PI * 2, radius: 3.2 * s, speed: 0.028 });
     }
-    const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.0, 32), glow2(0.8));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1; auraRoot.add(ring);
+  } else if (arch === "SOLAR_SYSTEM") {
+    for (let p = 0; p < 5; p++) {
+      const pGrp = new THREE.Group();
+      const planet = new THREE.Mesh(new THREE.SphereGeometry(0.45 * s, 16, 16), p % 2 === 0 ? glow1(0.95) : glow2(0.95));
+      const satRing = new THREE.Mesh(new THREE.RingGeometry(0.65 * s, 1.0 * s, 24), glow1(0.8)); satRing.rotation.x = Math.PI / 2.4;
+      pGrp.add(planet, satRing); auraRoot.add(pGrp);
+      animObjects.push({ mesh: pGrp, type: 'orbit', angle: (p / 5) * Math.PI * 2, radius: (3.0 + p * 0.7) * s, speed: 0.02 + p * 0.005, fixedY: 2.0 + p * 0.8 });
+    }
+  } else if (arch === "SERAPH_CATHEDRAL") {
+    for (let side of [-1, 1]) {
+      for (let w = 0; w < 3; w++) {
+        const pivot = new THREE.Group(); pivot.position.set(side * 0.7, 2.8 + w * 0.45, -0.4);
+        const wing = new THREE.Mesh(new THREE.ConeGeometry(0.52 * s, (5.0 - w * 0.5) * s, 4), w % 2 === 0 ? glow1(0.9) : glow2(0.88));
+        wing.position.set(side * (2.1 + w * 0.45) * s, 0.8, 0); wing.rotation.z = side * (-0.75 - w * 0.22);
+        pivot.add(wing); auraRoot.add(pivot);
+        animObjects.push({ mesh: pivot, type: 'flap', side, offset: w * 0.5 });
+      }
+    }
+  } else if (arch === "BLACKHOLE_SINGULARITY") {
+    const bh = new THREE.Group(); bh.position.set(0, 3.2 * s * 0.7, -2.2 * s);
+    const voidCore = new THREE.Mesh(new THREE.SphereGeometry(1.7 * s, 32, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    const disk = new THREE.Mesh(new THREE.RingGeometry(1.9 * s, 4.2 * s, 64), glow1(0.95)); disk.rotation.x = Math.PI / 2.5;
+    bh.add(voidCore, disk); auraRoot.add(bh);
+    animObjects.push({ mesh: disk, type: 'spinZ', speed: 0.075 });
   } else {
-    // 기존 초거대 스케일 조형들 (왕좌, 성검, 행성계, 대천사 날개, 블랙홀, 시계탑)
-    for (let r = 0; r < 3; r++) {
-      const rad = (1.7 + r * 1.0) * s;
-      const ring = new THREE.Mesh(new THREE.RingGeometry(rad - 0.15, rad, 6 + r * 6), r % 2 === 0 ? glow1(0.85) : glow2(0.75));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08 + r * 0.05;
-      auraRoot.add(ring);
-      animObjects.push({ mesh: ring, type: 'spinZ', speed: (r % 2 === 0 ? 1 : -1) * 0.022 });
+    for (let g = 0; g < 3; g++) {
+      const gear = new THREE.Group(); const rad = (2.3 - g * 0.5) * s;
+      gear.position.set((g - 1) * 1.5 * s, 3.2, -1.5 * s);
+      gear.add(new THREE.Mesh(new THREE.TorusGeometry(rad, 0.14, 8, 32), metal));
+      auraRoot.add(gear);
+      animObjects.push({ mesh: gear, type: 'spinZ', speed: (g % 2 === 0 ? 1 : -1) * 0.025 });
     }
+  }
 
-    if (arch === "CELESTIAL_THRONE") {
-      avatar.bodyRig.position.set(0, 0.7, 0.3);
-      const throne = new THREE.Group(); throne.position.set(0, 0.4, -0.5);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 1.8), metal); seat.position.y = 0.5;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(2.6 * Math.min(2, s), 4.8 * Math.min(2, s), 0.35), metal); back.position.set(0, 2.4, -0.8);
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(2.5 * Math.min(2, s), 0.14, 12, 48), glow1(0.95)); halo.position.set(0, 3.2, -0.9);
-      throne.add(seat, back, halo); auraRoot.add(throne);
-      animObjects.push({ mesh: halo, type: 'spinZ', speed: 0.025 });
-    } else if (arch === "GIGANTIC_SWORDS") {
-      for (let i = 0; i < 8; i++) {
-        const sw = new THREE.Group();
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 5.2 * s, 0.08), metal); blade.position.y = 2.4 * s;
-        sw.add(blade); sw.rotation.x = 0.4; auraRoot.add(sw);
-        animObjects.push({ mesh: sw, type: 'orbit', angle: (i / 8) * Math.PI * 2, radius: 3.2 * s, speed: 0.028 });
-      }
-    } else if (arch === "SOLAR_SYSTEM") {
-      for (let p = 0; p < 5; p++) {
-        const pGrp = new THREE.Group();
-        const planet = new THREE.Mesh(new THREE.SphereGeometry(0.45 * s, 16, 16), p % 2 === 0 ? glow1(0.95) : glow2(0.95));
-        const satRing = new THREE.Mesh(new THREE.RingGeometry(0.65 * s, 1.0 * s, 24), glow1(0.8)); satRing.rotation.x = Math.PI / 2.4;
-        pGrp.add(planet, satRing); auraRoot.add(pGrp);
-        animObjects.push({ mesh: pGrp, type: 'orbit', angle: (p / 5) * Math.PI * 2, radius: (3.0 + p * 0.7) * s, speed: 0.02 + p * 0.005, fixedY: 2.0 + p * 0.8 });
-      }
-    } else if (arch === "SERAPH_CATHEDRAL") {
-      for (let side of [-1, 1]) {
-        for (let w = 0; w < 3; w++) {
-          const pivot = new THREE.Group(); pivot.position.set(side * 0.7, 2.8 + w * 0.45, -0.4);
-          const wing = new THREE.Mesh(new THREE.ConeGeometry(0.5 * s, (4.8 - w * 0.5) * s, 4), w % 2 === 0 ? glow1(0.88) : glow2(0.85));
-          wing.position.set(side * (2.0 + w * 0.45) * s, 0.8, 0); wing.rotation.z = side * (-0.75 - w * 0.22);
-          pivot.add(wing); auraRoot.add(pivot);
-          animObjects.push({ mesh: pivot, type: 'flap', side, offset: w * 0.5 });
-        }
-      }
-    } else if (arch === "BLACKHOLE_SINGULARITY") {
-      const bh = new THREE.Group(); bh.position.set(0, 3.2 * s * 0.7, -2.2 * s);
-      const voidCore = new THREE.Mesh(new THREE.SphereGeometry(1.6 * s, 32, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-      const disk = new THREE.Mesh(new THREE.RingGeometry(1.8 * s, 4.0 * s, 64), glow1(0.92)); disk.rotation.x = Math.PI / 2.5;
-      bh.add(voidCore, disk); auraRoot.add(bh);
-      animObjects.push({ mesh: disk, type: 'spinZ', speed: 0.07 });
-    } else {
-      for (let g = 0; g < 3; g++) {
-        const gear = new THREE.Group(); const rad = (2.2 - g * 0.5) * s;
-        gear.position.set((g - 1) * 1.5 * s, 3.2, -1.5 * s);
-        gear.add(new THREE.Mesh(new THREE.TorusGeometry(rad, 0.13, 8, 32), metal));
-        auraRoot.add(gear);
-        animObjects.push({ mesh: gear, type: 'spinZ', speed: (g % 2 === 0 ? 1 : -1) * 0.025 });
-      }
-    }
+  // 고등급 하늘 빛기둥 연출
+  if (aura.rarity >= 50000) {
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.0 * s, 3.6 * s, 95, 32, 1, true), glow1(0.24));
+    beam.position.y = 47.5; auraRoot.add(beam);
+    animObjects.push({ mesh: beam, type: 'spinY', speed: 0.02 });
   }
 }
 
 /* =========================================================
-   6. 예쁘고 독창적인 상위 오라 전용 공격 ([V] 키)
+   6. 초고퀄리티 다단 히트 전용 공격([V]) & 궁극기([F])
    ========================================================= */
 const projectiles = [];
 const vfxEffects = [];
+let cameraShake = 0;
 
-function spawnPrettyExplosion(pos, color1, color2, style = "NORMAL") {
-  // 이중 확산 파동 링 + 떠오르는 별빛 스파크
-  const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.4, 3.2, 32), new THREE.MeshBasicMaterial({ color: color1, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
+function spawnUltraExplosion(pos, color1, color2, scale = 1.0) {
+  cameraShake = Math.max(cameraShake, 0.45 * scale);
+  // 1. 이중 확산 충격파 링
+  const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.4 * scale, 3.6 * scale, 32), new THREE.MeshBasicMaterial({ color: color1, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
   ring1.rotation.x = -Math.PI / 2; ring1.position.copy(pos); ring1.position.y = 0.25;
   scene.add(ring1);
-  vfxEffects.push({ mesh: ring1, life: 24, maxLife: 24, grow: 0.24 });
+  vfxEffects.push({ mesh: ring1, life: 24, maxLife: 24, grow: 0.26 * scale });
 
-  const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.2, 1.8, 24), new THREE.MeshBasicMaterial({ color: color2, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
-  ring2.rotation.x = -Math.PI / 2; ring2.position.copy(pos); ring2.position.y = 0.35;
-  scene.add(ring2);
-  vfxEffects.push({ mesh: ring2, life: 18, maxLife: 18, grow: 0.16 });
+  // 2. 수직 빛기둥 섬광
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.3 * scale, 1.4 * scale, 22 * scale, 16), new THREE.MeshBasicMaterial({ color: color2, transparent: true, opacity: 0.85 }));
+  pillar.position.set(pos.x, 11 * scale, pos.z);
+  scene.add(pillar);
+  vfxEffects.push({ mesh: pillar, life: 16, maxLife: 16, grow: 0 });
 }
 
 let lastAtkTime = 0;
@@ -867,92 +946,85 @@ function fireExclusiveAttack(overrideStyle = null, mult = 1.0) {
   if (!aura.canAttack && !overrideStyle) return;
 
   const now = Date.now();
-  if (!overrideStyle && now - lastAtkTime < 400) return;
+  if (!overrideStyle && now - lastAtkTime < 380) return;
   if (!overrideStyle) lastAtkTime = now;
 
   const style = overrideStyle || aura.atkInfo.style;
   const c1 = new THREE.Color(aura.color);
   const c2 = new THREE.Color(aura.subColor);
 
-  avatar.rArm.rotation.x = -1.6;
+  avatar.rArm.rotation.x = -1.7;
   setTimeout(() => { avatar.rArm.rotation.x = 0; }, 180);
 
   const dir = new THREE.Vector3(Math.sin(character.rotation.y), 0, Math.cos(character.rotation.y)).normalize();
   const startPos = character.position.clone().add(new THREE.Vector3(0, 2.4, 0)).addScaledVector(dir, 1.8);
 
-  // 가장 가까운 허수아비 좌표 탐색
-  let targetPos = startPos.clone().addScaledVector(dir, 14);
-  let minD = 32;
+  let targetPos = startPos.clone().addScaledVector(dir, 15);
+  let minD = 36;
   dummies.forEach(d => { const dist = character.position.distanceTo(d.mesh.position); if (dist < minD) { minD = dist; targetPos = d.mesh.position.clone(); } });
 
   if (style === "ANCHOR_DROP") {
-    // ⚓ 하늘에서 거대 닻이 꽂히며 물보라 충격파!
-    const anchor = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1.4, 6.5, 8), new THREE.MeshBasicMaterial({ color: c1 }));
-    anchor.position.set(targetPos.x, 24, targetPos.z);
+    const anchor = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 1.6, 7.5, 8), new THREE.MeshBasicMaterial({ color: c1 }));
+    anchor.position.set(targetPos.x, 26, targetPos.z);
     scene.add(anchor);
-    projectiles.push({ mesh: anchor, vel: new THREE.Vector3(0, -1.5, 0), life: 20, dmg: Math.floor(aura.atkPower * 1.6 * mult), c1, c2, isDrop: true, radius: 7.5 });
+    projectiles.push({ mesh: anchor, vel: new THREE.Vector3(0, -1.65, 0), life: 20, dmg: Math.floor(aura.atkPower * 1.8 * mult), c1, c2, isDrop: true, radius: 8.5, expScale: 1.5 });
   } else if (style === "SWORD_RAIN") {
-    // ⚔️ 하늘에서 황금 성검 5자루가 꽂히는 연출!
-    for (let k = 0; k < 5; k++) {
-      const sw = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 0.12), new THREE.MeshBasicMaterial({ color: k % 2 === 0 ? c1 : c2 }));
-      sw.position.set(targetPos.x + (Math.random() - 0.5) * 6, 20 + k * 3, targetPos.z + (Math.random() - 0.5) * 6);
+    for (let k = 0; k < 7; k++) {
+      const sw = new THREE.Mesh(new THREE.BoxGeometry(0.38, 6.2, 0.14), new THREE.MeshBasicMaterial({ color: k % 2 === 0 ? c1 : c2 }));
+      sw.position.set(targetPos.x + (Math.random() - 0.5) * 8, 22 + k * 2.5, targetPos.z + (Math.random() - 0.5) * 8);
       scene.add(sw);
-      projectiles.push({ mesh: sw, vel: new THREE.Vector3(0, -1.4, 0), life: 22, dmg: Math.floor(aura.atkPower * 0.5 * mult), c1, c2, isDrop: true, radius: 5.5 });
+      projectiles.push({ mesh: sw, vel: new THREE.Vector3(0, -1.5, 0), life: 24, dmg: Math.floor(aura.atkPower * 0.45 * mult), c1, c2, isDrop: true, radius: 6.0, expScale: 0.9 });
     }
   } else if (style === "SAKURA_STORM") {
-    // 🌸 만개하는 벚꽃 꽃잎 회오리 발사!
-    for (let p = 0; p < 12; p++) {
-      const petal = new THREE.Mesh(new THREE.CircleGeometry(0.55, 5), new THREE.MeshBasicMaterial({ color: p % 2 === 0 ? 0xff7675 : 0xfd79a8, side: THREE.DoubleSide }));
-      petal.position.copy(startPos).add(new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3));
+    for (let p = 0; p < 16; p++) {
+      const petal = new THREE.Mesh(new THREE.CircleGeometry(0.6, 5), new THREE.MeshBasicMaterial({ color: p % 2 === 0 ? 0xff7675 : 0xfd79a8, side: THREE.DoubleSide }));
+      petal.position.copy(startPos).add(new THREE.Vector3((Math.random() - 0.5) * 3.5, (Math.random() - 0.5) * 2.5, (Math.random() - 0.5) * 3.5));
       scene.add(petal);
-      projectiles.push({ mesh: petal, vel: dir.clone().multiplyScalar(1.1 + Math.random() * 0.4), life: 40, dmg: Math.floor(aura.atkPower * 0.25 * mult), c1, c2, spin: true, radius: 4.5 });
+      projectiles.push({ mesh: petal, vel: dir.clone().multiplyScalar(1.2 + Math.random() * 0.45), life: 42, dmg: Math.floor(aura.atkPower * 0.25 * mult), c1, c2, spin: true, radius: 5.0, expScale: 0.7 });
     }
   } else if (style === "ROCKET_BARRAGE" || style === "CANNON_VOLLEY") {
-    // 🚀 유도 로켓 / 유령선 함포 3연발 사격!
-    for (let b = -1; b <= 1; b++) {
-      const proj = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.2, 12), new THREE.MeshBasicMaterial({ color: b === 0 ? c1 : c2 }));
-      proj.rotation.x = Math.PI / 2; proj.rotation.y = character.rotation.y + b * 0.18;
-      const spreadDir = new THREE.Vector3(Math.sin(character.rotation.y + b * 0.18), 0, Math.cos(character.rotation.y + b * 0.18));
-      proj.position.copy(startPos).add(new THREE.Vector3(b * 1.2, 0.4, 0));
+    for (let b = -2; b <= 2; b++) {
+      const proj = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.4, 12), new THREE.MeshBasicMaterial({ color: b % 2 === 0 ? c1 : c2 }));
+      proj.rotation.x = Math.PI / 2; proj.rotation.y = character.rotation.y + b * 0.14;
+      const spreadDir = new THREE.Vector3(Math.sin(character.rotation.y + b * 0.14), 0, Math.cos(character.rotation.y + b * 0.14));
+      proj.position.copy(startPos).add(new THREE.Vector3(b * 0.9, 0.5, 0));
       scene.add(proj);
-      projectiles.push({ mesh: proj, vel: spreadDir.multiplyScalar(1.35), life: 42, dmg: Math.floor(aura.atkPower * 0.65 * mult), c1, c2, radius: 5.5 });
+      projectiles.push({ mesh: proj, vel: spreadDir.multiplyScalar(1.45), life: 42, dmg: Math.floor(aura.atkPower * 0.55 * mult), c1, c2, radius: 6.0, expScale: 1.1 });
     }
   } else if (style === "PRISM_RAY" || style === "SOLAR_NOVA") {
-    // 🌈 프리즘 다중 광선 & 태양 폭발파
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.2, 18, 16), new THREE.MeshBasicMaterial({ color: c1, transparent: true, opacity: 0.9 }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.5, 22, 16), new THREE.MeshBasicMaterial({ color: c1, transparent: true, opacity: 0.92 }));
     beam.rotation.x = Math.PI / 2; beam.rotation.y = character.rotation.y;
     beam.position.copy(startPos);
     scene.add(beam);
-    projectiles.push({ mesh: beam, vel: dir.multiplyScalar(1.5), life: 35, dmg: Math.floor(aura.atkPower * 1.4 * mult), c1, c2, radius: 6.5 });
+    projectiles.push({ mesh: beam, vel: dir.multiplyScalar(1.6), life: 36, dmg: Math.floor(aura.atkPower * 1.6 * mult), c1, c2, radius: 7.5, expScale: 1.4 });
   } else {
-    // ⏳ 황금 시계 톱니바퀴 / 차원 구체 / 음파 파동
-    const wheel = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.28, 8, 24), new THREE.MeshBasicMaterial({ color: c1 }));
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.32, 8, 24), new THREE.MeshBasicMaterial({ color: c1 }));
     wheel.rotation.x = Math.PI / 2;
     wheel.position.copy(startPos);
     scene.add(wheel);
-    projectiles.push({ mesh: wheel, vel: dir.multiplyScalar(1.3), life: 42, dmg: Math.floor(aura.atkPower * 1.25 * mult), c1, c2, spin: true, radius: 5.5 });
+    projectiles.push({ mesh: wheel, vel: dir.multiplyScalar(1.4), life: 42, dmg: Math.floor(aura.atkPower * 1.4 * mult), c1, c2, spin: true, radius: 6.0, expScale: 1.2 });
   }
 }
 
 function checkAreaDamage(center, radius, dmg) {
   dummies.forEach(d => {
     if (d.mesh.position.distanceTo(center) <= radius) {
-      d.hitFlash = 10;
+      d.hitFlash = 12;
       state.dummyHits++;
-      const coinGain = Math.max(4, Math.floor(Math.log10(dmg + 10) * 5));
+      const coinGain = Math.max(5, Math.floor(Math.log10(dmg + 10) * 6));
       state.coins += coinGain;
-      showToast(`💥 전용 오라 타격! ${dmg.toLocaleString()} DMG (+${coinGain} 코인)`);
+      showToast(`💥 초월 타격! ${dmg.toLocaleString()} DMG (+${coinGain} 코인)`);
       updateUI();
     }
   });
 }
 
 /* =========================================================
-   7. 이름 맞춤형 쿨타임 특수 스킬 ([F] 키)
+   7. 압도적 연출의 [F] 궁극기 시스템
    ========================================================= */
 let skillCooldownUntil = 0;
 
-function triggerAuraSkill() {
+function triggerUltimateSkill() {
   const aura = AURAS.find(a => a.id === state.equippedAura) || AURAS[0];
   if (!aura.skill) return;
 
@@ -963,45 +1035,53 @@ function triggerAuraSkill() {
   }
 
   skillCooldownUntil = now + aura.skill.cd * 1000;
+  cameraShake = 1.2;
   const type = aura.skill.type;
 
-  if (type === "JACKPOT_ROLL") {
-    state.activeBuffs.push({ id: 'jp_luck', name: '🎰 777 잭팟 행운', mult: 1.5, expireAt: now + 15000 });
-    state.coins += 777;
-    showToast(`🎰 JACKPOT! 15초간 행운 1.5배 + 777 코인 당첨!`);
-  } else if (type === "SHIP_CANNON") {
-    fireExclusiveAttack("CANNON_VOLLEY", 1.8);
-    setTimeout(() => fireExclusiveAttack("CANNON_VOLLEY", 1.8), 350);
-    showToast(`🏴‍☠️ [유령선 함포 사격] 전방 일제 포격!`);
-  } else if (type === "ANCHOR_SMASH") {
-    fireExclusiveAttack("ANCHOR_DROP", 2.2);
-    showToast(`⚓ [심해의 거대 닻 투하] 거대한 닻이 내리꽂힙니다!`);
-  } else if (type === "ROCKET_BOOST") {
+  if (type === "JACKPOT_RUSH") {
+    state.activeBuffs.push({ id: 'jp_luck', name: '🎰 777 피버 잭팟', mult: 1.6, expireAt: now + 15000 });
+    state.coins += 1000;
     fireExclusiveAttack("ROCKET_BARRAGE", 2.0);
-    state.activeBuffs.push({ id: 'rocket_spd', name: '🚀 아폴로 부스터', mult: 1.35, expireAt: now + 15000 });
-    showToast(`🚀 [아폴로 로켓 부스터] 로켓 폭격 & 행운 1.35배!`);
-  } else if (type === "COZY_REST") {
-    state.activeBuffs.push({ id: 'cozy_buff', name: '🏡 아늑한 휴식', mult: 1.35, expireAt: now + 15000 });
-    fireExclusiveAttack("HEART_FIRE", 1.5);
-    showToast(`🏡 [따스한 휴식의 축복] 15초간 행운 1.35배 상승!`);
-  } else if (type === "BLACKHOLE_PULL") {
-    fireExclusiveAttack("VOID_ORB", 2.4);
-    fieldStars.forEach(s => s.position.lerp(character.position, 0.92));
-    showToast(`🕳️ [중력 붕괴] 맵 전체의 별 조각을 끌어당깁니다!`);
-  } else if (type === "TIME_ACCEL") {
-    fireExclusiveAttack("CHRONO_GEAR", 2.0);
-    state.activeBuffs.push({ id: 'kronos_buff', name: '⏳ 시간 가속', mult: 1.6, haste: true, expireAt: now + 15000 });
-    showToast(`⏳ [시간 가속] 15초간 뽑기 속도 2배 & 행운 1.6배!`);
+    showToast(`🎰 JACKPOT FEVER! 15초간 행운 1.6배 + 1,000 코인 당첨!`);
+  } else if (type === "ZEUS_ULT") {
+    state.activeBuffs.push({ id: 'zeus_ult', name: '⚡ 뇌신 강림', mult: 1.4, speedBonus: 1.5, expireAt: now + 12000 });
+    for (let k = 0; k < 6; k++) setTimeout(() => fireExclusiveAttack("ANCHOR_DROP", 1.8), k * 200);
+    showToast(`⚡ [${aura.skill.title}] 12연속 초고압 낙뢰 폭격!`);
+  } else if (type === "SHIP_ULT") {
+    for (let k = 0; k < 3; k++) setTimeout(() => fireExclusiveAttack("CANNON_VOLLEY", 2.2), k * 250);
+    showToast(`🏴‍☠️ [유령 함대 총공격] 전방 9연발 일제 포격!`);
+  } else if (type === "ANCHOR_ULT") {
+    for (let k = 0; k < 3; k++) setTimeout(() => fireExclusiveAttack("ANCHOR_DROP", 2.4), k * 220);
+    showToast(`⚓ [심해 군주의 거대 닻 투하] 초대형 닻 연쇄 낙하!`);
+  } else if (type === "ROCKET_ULT") {
+    state.activeBuffs.push({ id: 'rocket_ult', name: '🚀 아폴로 궤도 폭격', mult: 1.4, expireAt: now + 15000 });
+    for (let k = 0; k < 3; k++) setTimeout(() => fireExclusiveAttack("ROCKET_BARRAGE", 2.2), k * 220);
+    showToast(`🚀 [아폴로 궤도 폭격] 유도 로켓 폭격 & 행운 1.4배!`);
+  } else if (type === "COZY_ULT") {
+    state.activeBuffs.push({ id: 'cozy_ult', name: '🏡 성소의 별빛 축복', mult: 1.45, expireAt: now + 15000 });
+    for (let s = 0; s < 8; s++) spawnStar();
+    showToast(`🏡 [성소의 따스한 별빛 축복] 행운 1.45배 & 맵에 별 조각 대량 소환!`);
+  } else if (type === "BLACKHOLE_ULT") {
+    fireExclusiveAttack("VOID_ORB", 3.0);
+    fieldStars.forEach(s => s.position.lerp(character.position, 0.95));
+    showToast(`🕳️ [초거대 특이점 붕괴] 맵 전체의 별 조각 흡수 & 블랙홀 대폭발!`);
+  } else if (type === "KRONOS_ULT") {
+    fireExclusiveAttack("CHRONO_GEAR", 2.4);
+    state.activeBuffs.push({ id: 'kronos_ult', name: '⏳ 시간 가속 오버드라이브', mult: 1.75, haste: true, expireAt: now + 15000 });
+    showToast(`⏳ [크로노스 시간 가속] 15초간 뽑기 속도 2.2배 & 행운 1.75배!`);
+  } else if (type === "SWORD_ULT") {
+    for (let k = 0; k < 3; k++) setTimeout(() => fireExclusiveAttack("SWORD_RAIN", 2.4), k * 220);
+    showToast(`⚔️ [엑스칼리버 성검 강림] 하늘에서 성검 15자루 강림!`);
   } else {
-    fireExclusiveAttack("SOLAR_NOVA", 2.8);
-    state.activeBuffs.push({ id: 'origin_buff', name: aura.skill.title, mult: 2.5, haste: true, expireAt: now + 18000 });
-    showToast(`🌌 [${aura.skill.title}] 초월 권능 각성!`);
+    fireExclusiveAttack("SOLAR_NOVA", 3.2);
+    state.activeBuffs.push({ id: 'origin_ult', name: aura.skill.title, mult: 2.8, haste: true, expireAt: now + 18000 });
+    showToast(`🌌 [${aura.skill.title}] 초월 권능 완전 해방!`);
   }
   updateUI();
 }
 
 /* =========================================================
-   8. 마우스 이동 전용 카메라 회전 & 키보드 입력
+   8. 완벽 수정된 이동 엔진 & 마우스 시점 제어
    ========================================================= */
 const keys = {};
 const clearKeys = () => { for (const k in keys) keys[k] = false; };
@@ -1011,7 +1091,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
   if (k === 'e' && nearbyNPC && !isModalOpen()) openNPCDialog(nearbyNPC);
-  if (k === 'f' && !isModalOpen()) triggerAuraSkill();
+  if (k === 'f' && !isModalOpen()) triggerUltimateSkill();
   if (k === 'v' && !isModalOpen()) fireExclusiveAttack();
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -1019,8 +1099,7 @@ window.addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', clearKeys);
 const isModalOpen = () => document.querySelectorAll('.modal.open, #npc-dialog.open').length > 0;
 
-// 마우스를 클릭하지 않고 움직이기만 해도 화면 회전!
-let camYaw = 0, camPitch = 0.38, camDist = 16;
+let camYaw = 0, camPitch = 0.36, camDist = 17;
 let prevMouseX = null, prevMouseY = null;
 
 window.addEventListener('mousemove', e => {
@@ -1032,13 +1111,13 @@ window.addEventListener('mousemove', e => {
     const dx = e.clientX - prevMouseX;
     const dy = e.clientY - prevMouseY;
     camYaw -= dx * 0.0055;
-    camPitch = Math.max(0.12, Math.min(1.25, camPitch + dy * 0.0045));
+    camPitch = Math.max(0.12, Math.min(1.22, camPitch + dy * 0.0045));
   }
   prevMouseX = e.clientX;
   prevMouseY = e.clientY;
 });
 window.addEventListener('mouseleave', () => { prevMouseX = null; prevMouseY = null; });
-renderer.domElement.addEventListener('wheel', e => camDist = Math.max(6, Math.min(58, camDist + e.deltaY * 0.015)));
+renderer.domElement.addEventListener('wheel', e => camDist = Math.max(7, Math.min(60, camDist + e.deltaY * 0.015)));
 window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
 /* =========================================================
@@ -1069,14 +1148,14 @@ function playBeautifulCinematic(aura) {
     if (aura.skill) {
       abEl.style.display = 'inline-block';
       abEl.textContent = `${aura.skill.title} — ${aura.skill.desc}`;
-    } else if (aura.conceptLabel) {
+    } else if (aura.passive) {
       abEl.style.display = 'inline-block';
-      abEl.textContent = aura.conceptLabel;
+      abEl.textContent = aura.passive.desc;
     } else abEl.style.display = 'none';
 
     nameEl.classList.remove('show'); rarEl.classList.remove('show'); abEl.classList.remove('show');
 
-    const bokeh = Array.from({ length: 140 }, () => ({
+    const bokeh = Array.from({ length: 150 }, () => ({
       angle: Math.random() * Math.PI * 2,
       dist: 30 + Math.random() * Math.max(cvs.width, cvs.height) * 0.55,
       size: 2 + Math.random() * 6, speed: 0.008 + Math.random() * 0.02,
@@ -1114,7 +1193,7 @@ function playBeautifulCinematic(aura) {
       if (p >= 0.38) {
         stageEl.textContent = `[ ${aura.tier} AURA ]`;
         nameEl.classList.add('show'); rarEl.classList.add('show');
-        if (aura.skill || aura.conceptLabel) abEl.classList.add('show');
+        if (aura.skill || aura.passive) abEl.classList.add('show');
       }
       if (p > 0.86) {
         ctx.globalCompositeOperation = 'source-over';
@@ -1132,13 +1211,13 @@ function playBeautifulCinematic(aura) {
 
 let fieldStars = [];
 function spawnStar() {
-  if (fieldStars.length >= 24) return;
-  const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.95), new THREE.MeshBasicMaterial({ color: 0xffeaa7 }));
-  m.position.set((Math.random() - 0.5) * 350, 1.6, (Math.random() - 0.5) * 350);
+  if (fieldStars.length >= 28) return;
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.05), new THREE.MeshBasicMaterial({ color: 0xffeaa7 }));
+  m.position.set((Math.random() - 0.5) * 370, 1.8, (Math.random() - 0.5) * 370);
   scene.add(m); fieldStars.push(m);
 }
-for (let i = 0; i < 16; i++) spawnStar();
-setInterval(spawnStar, 4500);
+for (let i = 0; i < 18; i++) spawnStar();
+setInterval(spawnStar, 4000);
 
 let nearbyNPC = null;
 function openNPCDialog(n) {
@@ -1160,6 +1239,8 @@ setInterval(() => {
 
 function getTotalLuck() {
   let l = 1.0;
+  const curAura = AURAS.find(a => a.id === state.equippedAura);
+  if (curAura && curAura.passive) l *= curAura.passive.luckMult;
   if (state.equippedGear) { const g = GAUNTLETS.find(x => x.id === state.equippedGear); if (g) l *= g.luckBonus; }
   l *= weather.mult;
   if ((state.rolls + 1) % 10 === 0) l *= 2.0;
@@ -1233,19 +1314,22 @@ function equipAura(id) {
   const a = AURAS.find(x => x.id === id) || AURAS[0];
   const t = document.getElementById('aura-title');
   t.textContent = a.name; t.style.color = a.color;
-  document.getElementById('aura-sub').textContent = `[${a.tier}] 1 in ${a.rarity.toLocaleString()}` + (a.canAttack ? ` | 전용공격: ${a.atkInfo.name}` : ' | 공격 없음 (기본 오라)');
+  document.getElementById('aura-sub').textContent = `[${a.tier}] 1 in ${a.rarity.toLocaleString()}` + (a.canAttack ? ` | 전용공격: ${a.atkInfo.name}` : ' | 기본 오라');
 
+  const pasBadge = document.getElementById('aura-passive-badge');
   const abBadge = document.getElementById('aura-ability-badge');
   const skillBtn = document.getElementById('skill-btn');
   const atkBtn = document.getElementById('atk-btn');
 
-  // 안 좋은 오라는 전용 공격 버튼 숨김, 좋은 오라만 전용 공격 버튼 활성화!
+  if (a.passive) {
+    pasBadge.style.display = 'inline-block';
+    pasBadge.textContent = a.passive.desc;
+  } else pasBadge.style.display = 'none';
+
   if (a.canAttack) {
     atkBtn.style.display = 'inline-block';
     atkBtn.textContent = `${a.atkInfo.name} [V]`;
-  } else {
-    atkBtn.style.display = 'none';
-  }
+  } else atkBtn.style.display = 'none';
 
   if (a.skill) {
     abBadge.style.display = 'inline-block';
@@ -1261,8 +1345,8 @@ function equipAura(id) {
     skillBtn.style.display = 'none';
   }
 
-  camDist = Math.max(camDist, 11 + a.scale * 3.8);
-  buildCreative3DAura(a);
+  camDist = Math.max(camDist, 12 + a.scale * 3.8);
+  buildHighEnd3DAura(a);
   updateUI(); if (document.getElementById('inv-modal').classList.contains('open')) renderInventory();
   saveGame();
 }
@@ -1358,7 +1442,8 @@ function renderInventory() {
           <h4 style="color:${a.color}">${a.name}</h4>
           <p>1 in ${a.rarity.toLocaleString()} | 판매 ${a.sell.toLocaleString()}코인</p>
           ${a.canAttack ? `<p style="color:#ff7675; font-weight:700;">⚔️ 전용공격: ${a.atkInfo.name}</p>` : ''}
-          ${a.skill ? `<div class="ability-tag" style="margin-top:6px;">${a.skill.title}: ${a.skill.desc}</div>` : (a.conceptLabel ? `<div class="ability-tag" style="margin-top:6px;">${a.conceptLabel}</div>` : '')}
+          ${a.passive ? `<div class="passive-tag" style="margin-top:5px;">${a.passive.desc}</div>` : ''}
+          ${a.skill ? `<div class="ability-tag" style="margin-top:5px;">${a.skill.title}: ${a.skill.desc}</div>` : ''}
         </div>
         <div class="card-btns">
           <button class="btn ${eq ? 'btn-green' : 'btn-purple'}" onclick="equipAura('${a.id}')">${eq ? '장착중' : '장착'}</button>
@@ -1418,76 +1503,119 @@ function renderIndex() {
         <h4 style="color:${f ? a.color : '#777'}">${f ? a.name : '???'}</h4>
         <p>1 in ${a.rarity.toLocaleString()}</p>
         ${f && a.canAttack ? `<p style="color:#ff7675;">⚔️ 전용공격: ${a.atkInfo.name}</p>` : ''}
-        ${f && (a.skill || a.conceptLabel) ? `<div class="ability-tag" style="margin-top:6px;">${a.skill ? a.skill.title : a.conceptLabel}</div>` : ''}
+        ${f && a.passive ? `<div class="passive-tag" style="margin-top:5px;">${a.passive.desc}</div>` : ''}
+        ${f && a.skill ? `<div class="ability-tag" style="margin-top:5px;">${a.skill.title}</div>` : ''}
       </div>
     </div>`;
   }).join('');
 }
 
 /* =========================================================
-   11. 메인 3D 애니메이션 & 포즈·이펙트 루프
+   11. 델타 타임(dt) 기반 매끄러운 이동 & 패시브 루프
    ========================================================= */
 const miniCtx = document.getElementById('minimap').getContext('2d');
 const clock = new THREE.Clock();
+let velX = 0, velZ = 0;
+
+// 패시브 자동 코인 수급 타이머 (1초마다)
+setInterval(() => {
+  const curAura = AURAS.find(a => a.id === state.equippedAura);
+  if (curAura && curAura.passive && curAura.passive.autoCoinsPerSec > 0) {
+    state.coins += curAura.passive.autoCoinsPerSec;
+  }
+  updateUI();
+}, 1000);
 
 function animate() {
   requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.elapsedTime;
   const curAura = AURAS.find(a => a.id === state.equippedAura) || AURAS[0];
 
-  let fwd = 0, rgt = 0;
+  // 맵 배경 오브젝트 애니메이션
+  sanctumMagicRing.rotation.z += 0.4 * dt;
+  skyHalo.rotation.z += 0.08 * dt;
+  shrineCrystals.forEach((c, idx) => { c.rotation.y += 1.5 * dt; c.position.y = 14.8 + Math.sin(t * 2 + idx) * 0.4; });
+
+  // 1. 시점 방향 기준 정확하고 부드러운 이동 물리
+  let inputFwd = 0, inputRight = 0;
   if (!isModalOpen()) {
-    if (keys['w'] || keys['arrowup']) fwd += 1;
-    if (keys['s'] || keys['arrowdown']) fwd -= 1;
-    if (keys['d'] || keys['arrowright']) rgt += 1;
-    if (keys['a'] || keys['arrowleft']) rgt -= 1;
+    if (keys['w'] || keys['arrowup']) inputFwd += 1;
+    if (keys['s'] || keys['arrowdown']) inputFwd -= 1;
+    if (keys['d'] || keys['arrowright']) inputRight += 1;
+    if (keys['a'] || keys['arrowleft']) inputRight -= 1;
   }
 
-  const baseH = Math.hypot(character.position.x, character.position.z) < 15 ? 1.4 : (Math.hypot(character.position.x, character.position.z) < 22 ? 0.8 : 0.0);
-  const hoverOffset = curAura.pose === "FLOAT" ? (1.2 + Math.sin(t * 2.5) * 0.25) : 0;
+  // 카메라가 바라보는 전방/우측 벡터 계산
+  const forwardVec = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw));
+  const rightVec = new THREE.Vector3(-Math.cos(camYaw), 0, Math.sin(camYaw));
 
-  if (fwd !== 0 || rgt !== 0) {
-    const ang = Math.atan2(rgt, fwd) + camYaw;
-    character.position.x = Math.max(-200, Math.min(200, character.position.x + Math.sin(ang) * 0.38));
-    character.position.z = Math.max(-200, Math.min(200, character.position.z + Math.cos(ang) * 0.38));
-    character.rotation.y = ang;
-    if (curAura.pose === "NORMAL" || curAura.pose === "FLOAT") {
-      const sw = Math.sin(t * 12) * 0.65;
-      avatar.lLeg.rotation.x = sw; avatar.rLeg.rotation.x = -sw;
-      avatar.lArm.rotation.x = -sw; avatar.rArm.rotation.x = sw;
-    }
+  const moveDir = new THREE.Vector3()
+    .addScaledVector(forwardVec, inputFwd)
+    .addScaledVector(rightVec, inputRight);
+
+  const speedBonus = (curAura.passive ? curAura.passive.speedMult : 1.0);
+  const maxSpeed = 24 * speedBonus;
+
+  if (moveDir.lengthSq() > 0) {
+    moveDir.normalize();
+    velX += (moveDir.x * maxSpeed - velX) * Math.min(1, dt * 14);
+    velZ += (moveDir.z * maxSpeed - velZ) * Math.min(1, dt * 14);
+
+    // 캐릭터 회전 보간 (부드럽게 이동 방향 바라보기)
+    const targetRot = Math.atan2(moveDir.x, moveDir.z);
+    let diff = targetRot - character.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    character.rotation.y += diff * Math.min(1, dt * 14);
   } else {
-    // 오라 고유 컨셉에 맞는 아바타 포즈!
-    if (curAura.pose === "SIT") {
-      avatar.lLeg.rotation.x = -1.45; avatar.rLeg.rotation.x = -1.45;
-      avatar.lArm.rotation.x = -0.3; avatar.rArm.rotation.x = -0.3;
-      avatar.lArm.rotation.z = -0.25; avatar.rArm.rotation.z = 0.25;
-    } else if (curAura.pose === "CAPTAIN" || curAura.pose === "STAND_HIGH") {
-      avatar.lLeg.rotation.x = 0; avatar.rLeg.rotation.x = 0;
-      avatar.lArm.rotation.x = -0.9; avatar.lArm.rotation.z = 0.5;
-      avatar.rArm.rotation.x = -0.9; avatar.rArm.rotation.z = -0.5;
-    } else if (curAura.pose === "ROCKET") {
-      avatar.lLeg.rotation.x = 0.2; avatar.rLeg.rotation.x = 0.2;
-      avatar.lArm.rotation.z = -2.6; avatar.rArm.rotation.z = 2.6;
-    } else if (curAura.pose === "GUITAR") {
-      avatar.lLeg.rotation.x = -0.25; avatar.rLeg.rotation.x = 0.25;
-      avatar.lArm.rotation.x = -1.1; avatar.rArm.rotation.x = -0.8 + Math.sin(t * 18) * 0.3;
-    } else if (curAura.pose === "FLOAT") {
-      avatar.lArm.rotation.z = -0.45 + Math.sin(t * 2) * 0.08;
-      avatar.rArm.rotation.z = 0.45 - Math.sin(t * 2) * 0.08;
-      avatar.lArm.rotation.x = 0.15; avatar.rArm.rotation.x = 0.15;
-      avatar.lLeg.rotation.x = 0.25; avatar.rLeg.rotation.x = -0.15;
-    } else {
-      avatar.lLeg.rotation.x = 0; avatar.rLeg.rotation.x = 0;
-      avatar.lArm.rotation.z = 0; avatar.rArm.rotation.z = 0;
-      avatar.lArm.rotation.x = Math.sin(t * 2) * 0.06;
-      avatar.rArm.rotation.x = -Math.sin(t * 2) * 0.06;
-    }
+    velX *= Math.pow(0.001, dt);
+    velZ *= Math.pow(0.001, dt);
   }
 
-  character.position.y += (baseH + hoverOffset - character.position.y) * 0.2;
+  character.position.x = Math.max(-210, Math.min(210, character.position.x + velX * dt));
+  character.position.z = Math.max(-210, Math.min(210, character.position.z + velZ * dt));
+
+  const horizSpeed = Math.hypot(velX, velZ);
+  avatar.cloak.rotation.x = 0.16 + (horizSpeed / maxSpeed) * 0.55 + Math.sin(t * 6) * 0.06;
+
+  // 지형 높이 계산 (계단 턱 걸림 없이 부드럽게 승강)
+  const distCenter = Math.hypot(character.position.x, character.position.z);
+  const baseH = distCenter < 16 ? 1.2 : (distCenter < 24 ? 0.6 : 0.0);
+  const hoverOffset = curAura.pose === "FLOAT" ? (1.2 + Math.sin(t * 2.5) * 0.25) : 0;
+  character.position.y += (baseH + hoverOffset - character.position.y) * Math.min(1, dt * 12);
+
+  // 아바타 팔다리 모션
+  if (horizSpeed > 1.5 && (curAura.pose === "NORMAL" || curAura.pose === "FLOAT")) {
+    const sw = Math.sin(t * 14) * 0.7;
+    avatar.lLeg.rotation.x = sw; avatar.rLeg.rotation.x = -sw;
+    avatar.lArm.rotation.x = -sw; avatar.rArm.rotation.x = sw;
+    avatar.lArm.rotation.z = 0; avatar.rArm.rotation.z = 0;
+  } else if (curAura.pose === "SIT") {
+    avatar.lLeg.rotation.x = -1.45; avatar.rLeg.rotation.x = -1.45;
+    avatar.lArm.rotation.x = -0.3; avatar.rArm.rotation.x = -0.3;
+  } else if (curAura.pose === "CAPTAIN" || curAura.pose === "STAND_HIGH") {
+    avatar.lLeg.rotation.x = 0; avatar.rLeg.rotation.x = 0;
+    avatar.lArm.rotation.x = -0.9; avatar.lArm.rotation.z = 0.5;
+    avatar.rArm.rotation.x = -0.9; avatar.rArm.rotation.z = -0.5;
+  } else if (curAura.pose === "ROCKET") {
+    avatar.lArm.rotation.z = -2.6; avatar.rArm.rotation.z = 2.6;
+  } else if (curAura.pose === "GUITAR") {
+    avatar.lArm.rotation.x = -1.1; avatar.rArm.rotation.x = -0.8 + Math.sin(t * 18) * 0.3;
+  } else if (curAura.pose === "FLOAT") {
+    avatar.lArm.rotation.z = -0.45 + Math.sin(t * 2) * 0.08;
+    avatar.rArm.rotation.z = 0.45 - Math.sin(t * 2) * 0.08;
+    avatar.lLeg.rotation.x = 0.25; avatar.rLeg.rotation.x = -0.15;
+  } else {
+    avatar.lLeg.rotation.x = 0; avatar.rLeg.rotation.x = 0;
+    avatar.lArm.rotation.z = 0; avatar.rArm.rotation.z = 0;
+    avatar.lArm.rotation.x = Math.sin(t * 2) * 0.06;
+    avatar.rArm.rotation.x = -Math.sin(t * 2) * 0.06;
+  }
+
   playerLight.position.set(character.position.x, character.position.y + 4, character.position.z);
 
+  // 오라 오브젝트 애니메이션
   animObjects.forEach(obj => {
     if (obj.type === 'spinZ') obj.mesh.rotation.z += obj.speed;
     else if (obj.type === 'spinY') obj.mesh.rotation.y += obj.speed;
@@ -1498,6 +1626,11 @@ function animate() {
       obj.mesh.scale.y = 0.85 + Math.sin(t * 25) * 0.25;
     } else if (obj.type === 'flap') {
       obj.mesh.rotation.y = obj.side * (0.3 + Math.sin(t * 4 + obj.offset) * 0.35);
+    } else if (obj.type === 'helix') {
+      obj.angle += obj.speed;
+      obj.heightOffset = (obj.heightOffset + dt * 2.2) % obj.maxH;
+      obj.mesh.position.set(Math.cos(obj.angle) * obj.radius, 0.3 + obj.heightOffset, Math.sin(obj.angle) * obj.radius);
+      obj.mesh.rotation.y += 0.08;
     } else if (obj.type === 'orbit') {
       obj.angle += obj.speed;
       obj.mesh.position.x = Math.cos(obj.angle) * obj.radius;
@@ -1507,14 +1640,14 @@ function animate() {
     }
   });
 
-  // 전용 공격 투사체 업데이트
+  // 투사체 및 이펙트 업데이트
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
     p.mesh.position.add(p.vel);
-    if (p.spin) p.mesh.rotation.z += 0.25;
+    if (p.spin) p.mesh.rotation.z += 0.28;
     p.life--;
     if (p.isDrop && p.mesh.position.y <= 1.2) {
-      spawnPrettyExplosion(p.mesh.position, p.c1, p.c2);
+      spawnUltraExplosion(p.mesh.position, p.c1, p.c2, p.expScale || 1.0);
       checkAreaDamage(p.mesh.position, p.radius, p.dmg);
       scene.remove(p.mesh); projectiles.splice(i, 1); continue;
     }
@@ -1522,7 +1655,7 @@ function animate() {
     dummies.forEach(d => {
       if (!hit && p.mesh.position.distanceTo(d.mesh.position.clone().add(new THREE.Vector3(0, 2.2, 0))) < p.radius) {
         hit = true;
-        spawnPrettyExplosion(p.mesh.position, p.c1, p.c2);
+        spawnUltraExplosion(p.mesh.position, p.c1, p.c2, p.expScale || 1.0);
         checkAreaDamage(p.mesh.position, p.radius + 1.5, p.dmg);
       }
     });
@@ -1538,10 +1671,10 @@ function animate() {
   }
 
   dummies.forEach(d => {
-    d.head.rotation.y += 0.03;
+    d.head.rotation.y += 2.2 * dt;
     if (d.hitFlash > 0) {
       d.hitFlash--;
-      d.mesh.position.y = Math.sin(d.hitFlash * 2) * 0.35;
+      d.mesh.position.y = Math.sin(d.hitFlash * 2.5) * 0.4;
       d.body.material.emissive.setHex(0xffffff);
     } else {
       d.mesh.position.y = 0;
@@ -1549,39 +1682,48 @@ function animate() {
     }
   });
 
-  nearbyNPC = NPCS.find(n => character.position.distanceTo(n.mesh.position) < 5) || null;
+  nearbyNPC = NPCS.find(n => character.position.distanceTo(n.mesh.position) < 5.5) || null;
   const pr = document.getElementById('npc-prompt');
   if (nearbyNPC && !isModalOpen()) { pr.style.display = 'block'; pr.textContent = `[E] ${nearbyNPC.name}와 대화`; }
   else pr.style.display = 'none';
 
+  // 별 조각 수집 + 오라 패시브 자석 효과!
+  const magnetR = curAura.passive ? curAura.passive.magnetRange : 3.5;
   for (let i = fieldStars.length - 1; i >= 0; i--) {
-    const s = fieldStars[i]; s.rotation.y += 0.04;
-    if (character.position.distanceTo(s.position) < 3.2) {
-      scene.remove(s); fieldStars.splice(i, 1); state.starsCollected++; state.coins += 65;
-      showToast('⭐ 별 조각 획득! (+65 코인)'); updateUI(); saveGame();
+    const s = fieldStars[i]; s.rotation.y += 2.5 * dt;
+    const dist = character.position.distanceTo(s.position);
+    if (dist < magnetR) s.position.lerp(character.position, Math.min(1, dt * 6));
+    if (dist < 3.4) {
+      scene.remove(s); fieldStars.splice(i, 1); state.starsCollected++; state.coins += 75;
+      showToast('⭐ 별 조각 획득! (+75 코인)'); updateUI(); saveGame();
     }
   }
 
-  miniCtx.fillStyle = '#060814'; miniCtx.fillRect(0, 0, 130, 130);
-  const sc = 130 / 400;
-  dummies.forEach(d => { miniCtx.fillStyle = '#a29bfe'; miniCtx.fillRect((d.mesh.position.x + 200) * sc - 2, (d.mesh.position.z + 200) * sc - 2, 4, 4); });
-  NPCS.forEach(n => { miniCtx.fillStyle = '#00cec9'; miniCtx.beginPath(); miniCtx.arc((n.x + 200) * sc, (n.z + 200) * sc, 3.5, 0, Math.PI * 2); miniCtx.fill(); });
-  fieldStars.forEach(s => { miniCtx.fillStyle = '#ffeaa7'; miniCtx.fillRect((s.position.x + 200) * sc - 1.5, (s.position.z + 200) * sc - 1.5, 3, 3); });
-  miniCtx.fillStyle = '#ff7675'; miniCtx.beginPath(); miniCtx.arc((character.position.x + 200) * sc, (character.position.z + 200) * sc, 3.8, 0, Math.PI * 2); miniCtx.fill();
+  miniCtx.fillStyle = '#050712'; miniCtx.fillRect(0, 0, 130, 130);
+  const sc = 130 / 420;
+  dummies.forEach(d => { miniCtx.fillStyle = '#a29bfe'; miniCtx.fillRect((d.mesh.position.x + 210) * sc - 2, (d.mesh.position.z + 210) * sc - 2, 4, 4); });
+  NPCS.forEach(n => { miniCtx.fillStyle = '#00cec9'; miniCtx.beginPath(); miniCtx.arc((n.x + 210) * sc, (n.z + 210) * sc, 3.5, 0, Math.PI * 2); miniCtx.fill(); });
+  fieldStars.forEach(s => { miniCtx.fillStyle = '#ffeaa7'; miniCtx.fillRect((s.position.x + 210) * sc - 1.5, (s.position.z + 210) * sc - 1.5, 3, 3); });
+  miniCtx.fillStyle = '#ff7675'; miniCtx.beginPath(); miniCtx.arc((character.position.x + 210) * sc, (character.position.z + 210) * sc, 3.8, 0, Math.PI * 2); miniCtx.fill();
+
+  // 카메라 위치 + 충격파 쉐이크 효과
+  const shakeX = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
+  const shakeY = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
+  cameraShake = Math.max(0, cameraShake - dt * 3.5);
 
   camera.position.set(
-    character.position.x - Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-    character.position.y + 2.8 + Math.sin(camPitch) * camDist,
+    character.position.x - Math.sin(camYaw) * Math.cos(camPitch) * camDist + shakeX,
+    character.position.y + 3.0 + Math.sin(camPitch) * camDist + shakeY,
     character.position.z - Math.cos(camYaw) * Math.cos(camPitch) * camDist
   );
-  camera.lookAt(character.position.x, character.position.y + 2.4, character.position.z);
+  camera.lookAt(character.position.x, character.position.y + 2.5, character.position.z);
   renderer.render(scene, camera);
 }
 
 loadGame();
 equipAura(state.equippedAura);
 updateGauntletVisual();
-setInterval(updateUI, 1000);
+updateUI();
 animate();
 </script>
 </body>
