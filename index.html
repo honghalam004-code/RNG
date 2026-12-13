@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOL'S RNG : COSMIC WORLD (100 AURAS)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+  :root {
+    --bg-dark: #05050a;
+    --panel-bg: rgba(12, 14, 24, 0.88);
+    --border-color: rgba(255, 255, 255, 0.16);
+    --accent: #6c5ce7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background-color: var(--bg-dark);
+    color: #fff;
+    font-family: 'Noto Sans KR', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* 월드 & 이펙트 캔버스 */
+  #world-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+
+  /* 메인 UI 레이어 */
+  #ui-layer {
+    position: relative;
+    z-index: 10;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    pointer-events: none;
+  }
+
+  .interactive { pointer-events: auto; }
+
+  /* 상단 스탯 & 날씨 바 */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .stats-box {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    padding: 10px 18px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-weight: 700;
+  }
+
+  .stat-item span { color: #a29bfe; font-size: 0.75rem; display: block; }
+  .stat-item strong { font-size: 1.05rem; }
+
+  .weather-box {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    padding: 10px 16px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    text-align: right;
+  }
+  .weather-title { font-size: 0.8rem; color: #ffeaa7; font-weight: 700; }
+  .weather-desc { font-size: 0.75rem; color: #ccc; }
+
+  /* 활성 버프 태그 */
+  .buff-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .buff-tag {
+    background: rgba(108, 92, 231, 0.35);
+    border: 1px solid #a29bfe;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+
+  /* 미니맵 & 조작 안내 */
+  .minimap-wrap {
+    position: fixed;
+    top: 85px;
+    right: 16px;
+    z-index: 15;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 6px;
+    text-align: center;
+  }
+  #minimap {
+    width: 130px;
+    height: 130px;
+    background: #090b14;
+    border-radius: 6px;
+    display: block;
+  }
+  .controls-hint {
+    font-size: 0.7rem;
+    color: #aaa;
+    margin-top: 4px;
+  }
+
+  /* 하단 장착 오라 및 컨트롤 */
+  .bottom-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .equipped-banner {
+    text-align: center;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 6px 24px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(4px);
+  }
+  #current-aura-name {
+    font-family: 'Cinzel', 'Noto Sans KR', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    text-shadow: 0 0 18px currentColor;
+  }
+  #current-aura-rarity { font-size: 0.9rem; color: #ddd; font-weight: 700; }
+
+  .roll-area {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn {
+    background: var(--panel-bg);
+    color: white;
+    border: 1px solid var(--border-color);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+    backdrop-filter: blur(8px);
+  }
+  .btn:hover { background: rgba(255,255,255,0.18); transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+
+  #roll-btn {
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    border: none;
+    padding: 14px 44px;
+    font-size: 1.3rem;
+    font-weight: 900;
+    border-radius: 14px;
+    box-shadow: 0 0 25px rgba(108, 92, 231, 0.65);
+  }
+  #roll-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-auto.active {
+    background: #00b894;
+    border-color: #55efc4;
+    box-shadow: 0 0 15px rgba(0, 184, 148, 0.6);
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* 모달 창 */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%; max-width: 860px;
+    height: 78vh;
+    background: rgba(11, 12, 20, 0.97);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 16px;
+    z-index: 50;
+    padding: 22px;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+  }
+  .modal.open { display: flex; }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    align-content: start;
+    padding-right: 6px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card h4 { font-size: 1rem; }
+  .card p { font-size: 0.82rem; color: #bbb; line-height: 1.4; }
+  .card-actions { display: flex; gap: 6px; margin-top: 4px; }
+  .card-actions .btn { padding: 6px 10px; font-size: 0.8rem; flex: 1; }
+
+  /* 희귀 등급 컷신 */
+  #cutscene-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+  #cutscene-star {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pulseStar 0.35s infinite alternate;
+  }
+  @keyframes pulseStar {
+    from { transform: scale(0.7); }
+    to { transform: scale(2.1); }
+  }
+  .shake { animation: screenShake 0.35s infinite; }
+  @keyframes screenShake {
+    0% { transform: translate(3px, 2px); }
+    25% { transform: translate(-4px, -2px); }
+    50% { transform: translate(4px, -2px); }
+    75% { transform: translate(-2px, 4px); }
+    100% { transform: translate(2px, -3px); }
+  }
+
+  /* 뽑기 결과 팝업 */
+  #roll-popup {
+    position: fixed;
+    top: 24%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 30;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  #roll-popup.show { opacity: 1; }
+  #roll-popup h2 { font-size: 2.3rem; text-shadow: 0 0 22px currentColor; }
+
+  /* 필드 알림 토스트 */
+  #toast {
+    position: fixed;
+    top: 80px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 184, 148, 0.9);
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    z-index: 40;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="world-canvas"></canvas>
+
+<!-- 희귀 등급 컷신 -->
+<div id="cutscene-overlay">
+  <div id="cutscene-star"></div>
+  <p id="cutscene-text" style="margin-top:45px; letter-spacing:5px; font-weight:900; font-size:1.2rem;">RARE AURA APPROACHING...</p>
+</div>
+
+<!-- 뽑기 팝업 & 필드 토스트 -->
+<div id="roll-popup">
+  <h2 id="popup-name">COMMON</h2>
+  <p id="popup-rarity">1 in 2</p>
+</div>
+<div id="toast">별 조각을 획득했습니다!</div>
+
+<!-- 미니맵 -->
+<div class="minimap-wrap interactive">
+  <canvas id="minimap" width="130" height="130"></canvas>
+  <div class="controls-hint">이동: WASD / 방향키</div>
+</div>
+
+<!-- 메인 UI -->
+<div id="ui-layer">
+  <div class="top-bar">
+    <div>
+      <div class="stats-box interactive">
+        <div class="stat-item"><span>COINS</span><strong id="stat-coins">0</strong></div>
+        <div class="stat-item"><span>ROLLS</span><strong id="stat-rolls">0</strong></div>
+        <div class="stat-item"><span>TOTAL LUCK</span><strong id="stat-luck">1.00x</strong></div>
+        <div class="stat-item"><span>GAUNTLET</span><strong id="stat-gear">없음</strong></div>
+        <div class="stat-item"><span>DISCOVERED</span><strong id="stat-disc">1 / 100</strong></div>
+      </div>
+      <div class="buff-list" id="buff-list"></div>
+    </div>
+
+    <div class="weather-box interactive">
+      <div class="weather-title" id="weather-name">☀️ 날씨: 맑음 (Clear)</div>
+      <div class="weather-desc" id="weather-desc">기본 확률 적용 중</div>
+      <div style="margin-top:6px; display:flex; gap:5px; justify-content:flex-end;">
+        <button class="btn" style="padding:4px 8px; font-size:0.75rem;" onclick="exportSave()">💾 백업</button>
+        <button class="btn" style="padding:4px 8px; font-size:0.75rem;" onclick="importSave()">📂 불러오기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-area interactive">
+    <div class="equipped-banner">
+      <div id="current-aura-name" style="color: #dfe6e9;">COMMON</div>
+      <div id="current-aura-rarity">1 in 2</div>
+    </div>
+
+    <div class="roll-area">
+      <button id="roll-btn" onclick="handleRoll()">🎲 ROLL</button>
+      <button id="auto-btn" class="btn btn-auto" onclick="toggleAuto()">⚡ AUTO: OFF</button>
+    </div>
+
+    <div class="menu-buttons">
+      <button class="btn" onclick="openModal('inv-modal')">🎒 인벤토리 & 물약</button>
+      <button class="btn" onclick="openModal('shop-modal')">🧪 물약 상점</button>
+      <button class="btn" onclick="openModal('craft-modal')">🧤 장갑 조합소</button>
+      <button class="btn" onclick="openModal('quest-modal')">📜 퀘스트</button>
+      <button class="btn" onclick="openModal('index-modal')">📖 100종 도감</button>
+    </div>
+  </div>
+</div>
+
+<!-- 모달들 -->
+<div id="inv-modal" class="modal interactive">
+  <div class="modal-header">
+    <h3>🎒 오라 인벤토리 & 보유 물약</h3>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" style="background:#d63031;" onclick="sellAllDuplicates()">중복 일괄 판매</button>
+      <button class="btn" onclick="closeModals()">닫기</button>
+    </div>
+  </div>
+  <div class="modal-body" id="inv-list"></div>
+</div>
+
+<div id="shop-modal" class="modal interactive">
+  <div class="modal-header">
+    <h3>🧪 신비한 물약 상점</h3>
+    <button class="btn" onclick="closeModals()">닫기</button>
+  </div>
+  <div class="modal-body" id="shop-list"></div>
+</div>
+
+<div id="craft-modal" class="modal interactive">
+  <div class="modal-header">
+    <h3>🧤 행운 건틀릿(장갑) 조합 & 장착</h3>
+    <button class="btn" onclick="closeModals()">닫기</button>
+  </div>
+  <div class="modal-body" id="craft-list"></div>
+</div>
+
+<div id="quest-modal" class="modal interactive">
+  <div class="modal-header">
+    <h3>📜 탐험 & 뽑기 퀘스트</h3>
+    <button class="btn" onclick="closeModals()">닫기</button>
+  </div>
+  <div class="modal-body" id="quest-list"></div>
+</div>
+
+<div id="index-modal" class="modal interactive">
+  <div class="modal-header">
+    <h3>📖 오라 도감 (100종)</h3>
+    <button class="btn" onclick="closeModals()">닫기</button>
+  </div>
+  <div class="modal-body" id="index-list"></div>
+</div>
+
+<script>
+/* =========================================
+   1. 100개 오라 데이터 생성 (1/2 ~ 1/1,000,000,000)
+   ========================================= */
+const RAW_AURAS = [
+  ["COMMON", 2, "#b2bec3"], ["UNCOMMON", 4, "#55efc4"], ["GOOD", 6, "#81ecec"], ["NATURAL", 8, "#00b894"],
+  ["RARE", 12, "#74b9ff"], ["DIVINUS", 16, "#ffeaa7"], ["CRYSTAL", 24, "#a29bfe"], ["WIND", 32, "#dfe6e9"],
+  ["GLACIER", 45, "#00cec9"], ["EMBER", 60, "#ff7675"], ["SHADOW", 80, "#636e72"], ["LIGHTNING", 100, "#fdcb6e"],
+  ["QUARTZ", 130, "#fab1a0"], ["AQUA", 165, "#0984e3"], ["FLORA", 210, "#2ecc71"], ["MAGMA", 260, "#e17055"],
+  ["GHOST", 320, "#b2bec3"], ["RAGE", 400, "#d63031"], ["TOPAZ", 500, "#f1c40f"], ["RUBY", 650, "#e74c3c"],
+  ["EMERALD", 800, "#27ae60"], ["SAPPHIRE", 1000, "#2980b9"], ["AMETHYST", 1250, "#9b59b6"], ["PRISM", 1500, "#fd79a8"],
+  ["BLEED", 1800, "#c0392b"], ["CORROSION", 2200, "#badc58"], ["FROSTBITE", 2700, "#7ed6df"], ["SOLAR", 3300, "#f9ca24"],
+  ["LUNAR", 4000, "#686de0"], ["STARLIGHT", 4800, "#f6e58d"], ["NEBULA", 5800, "#be2edd"], ["VORTEX", 7000, "#4834d4"],
+  ["GILDED", 8500, "#f0932b"], ["JACKPOT", 10000, "#ffbe76"], ["METEOR", 12000, "#eb4d4b"], ["COMET", 14500, "#22a6b3"],
+  ["PERMAFROST", 17500, "#c7ecee"], ["STORMAL", 21000, "#535c68"], ["UNDEAD", 25000, "#6ab04c"], ["CORRUPT", 30000, "#30336b"],
+  ["FLAME : IGNIS", 36000, "#ff5252"], ["THUNDER : ZEUS", 43000, "#ffda79"], ["OCEAN : POSEIDON", 52000, "#34ace0"],
+  ["EARTH : GAIA", 62000, "#33d9b2"], ["WIND : ZEPHYR", 75000, "#d1ccc0"], ["AETHER", 90000, "#ffb142"],
+  ["NETHER", 110000, "#b33939"], ["CELESTIAL", 135000, "#ffcccc"], ["GALAXY", 165000, "#706fd3"],
+  ["SUPERNOVA", 200000, "#ff793f"], ["BLACKHOLE", 240000, "#474787"], ["QUASAR", 290000, "#33d9b2"],
+  ["PULSAR", 350000, "#34ace0"], ["ECLIPSE", 420000, "#ffb142"], ["TWILIGHT", 500000, "#8c7ae6"],
+  ["MIDNIGHT", 600000, "#273c75"], ["DAYBREAK", 720000, "#fbc531"], ["HORIZON", 850000, "#e84118"],
+  ["MIRAGE", 1000000, "#00a8ff"], ["PHANTOM", 1200000, "#9c88ff"], ["SPECTRE", 1450000, "#4cd137"],
+  ["WRAITH", 1750000, "#7f8fa6"], ["REAPER", 2100000, "#c23616"], ["VALKYRIE", 2500000, "#fbc531"],
+  ["PALADIN", 3000000, "#f5f6fa"], ["BERSERKER", 3600000, "#e84118"], ["WARLORD", 4300000, "#8c7ae6"],
+  ["EMPEROR", 5200000, "#fbc531"], ["SOVEREIGN", 6200000, "#00a8ff"], ["MONARCH", 7500000, "#9c88ff"],
+  ["ARCANE", 9000000, "#be2edd"], ["MYSTIC", 11000000, "#4834d4"], ["ETHEREAL", 13500000, "#7ed6df"],
+  ["ASTRAL", 16500000, "#e056fd"], ["COSMIC", 20000000, "#686de0"], ["VOID", 24000000, "#30336b"],
+  ["ABYSS", 29000000, "#130f40"], ["CHAOS", 35000000, "#eb4d4b"], ["ORDER", 42000000, "#f9ca24"],
+  ["GENESIS", 50000000, "#badc58"], ["EXODUS", 60000000, "#ffbe76"], ["REVELATION", 72000000, "#ff7979"],
+  ["APOCALYPSE", 85000000, "#eb4d4b"], ["RAGNAROK", 100000000, "#ff5252"], ["HYPERION", 125000000, "#ffda79"],
+  ["KRONOS", 150000000, "#34ace0"], ["URANUS", 185000000, "#33d9b2"], ["ATLAS", 225000000, "#ffb142"],
+  ["PROMETHEUS", 275000000, "#ff793f"], ["ARCHANGEL", 330000000, "#ffffff"], ["SERAPHIM", 400000000, "#ffeaa7"],
+  ["CHERUBIM", 480000000, "#81ecec"], ["OPHANIM", 580000000, "#a29bfe"], ["METATRON", 700000000, "#fd79a8"],
+  ["OMEGA", 820000000, "#ff7675"], ["ALPHA", 900000000, "#74b9ff"], ["INFINITY", 950000000, "#55efc4"],
+  ["ETERNITY", 980000000, "#fdcb6e"], ["TRANSCENDENCE", 999999999, "#e056fd"], ["SOL : THE CREATOR", 1000000000, "#ffffff"]
+];
+
+const AURAS = RAW_AURAS.map((item, idx) => {
+  const rarity = item[1];
+  return {
+    id: 'aura_' + idx,
+    name: item[0],
+    rarity: rarity,
+    color: item[2],
+    sell: Math.max(1, Math.floor(Math.pow(rarity, 0.65))),
+    rings: Math.min(10, 1 + Math.floor(idx / 11)),
+    particles: Math.min(250, 12 + idx * 2),
+    cutscene: rarity >= 10000 // 1만분의 1 이상부터 전용 컷신 발동
+  };
+});
+
+/* =========================================
+   2. 물약, 건틀릿(장갑) 10종, 날씨, 퀘스트 데이터
+   ========================================= */
+const POTIONS = [
+  { id: 'luck1', name: '행운의 물약 I', desc: '60초간 행운 1.5배 증가', cost: 40, mult: 1.5, duration: 60 },
+  { id: 'luck2', name: '행운의 물약 II', desc: '90초간 행운 2.5배 증가', cost: 180, mult: 2.5, duration: 90 },
+  { id: 'luck3', name: '초월 행운 물약 III', desc: '120초간 행운 4.5배 증가', cost: 750, mult: 4.5, duration: 120 },
+  { id: 'haste', name: '신속의 비약', desc: '60초간 자동 굴리기 속도 2배', cost: 300, mult: 1.0, haste: true, duration: 60 },
+  { id: 'heavenly1', name: '천상의 비약 I (1회)', desc: '다음 1회 뽑기 행운 +100배!', cost: 2500, mult: 100.0, duration: 0, oneShot: true },
+  { id: 'heavenly2', name: '신성한 창조의 비약 (1회)', desc: '다음 1회 뽑기 행운 +1,000배!', cost: 20000, mult: 1000.0, duration: 0, oneShot: true }
+];
+
+const GAUNTLETS = [
+  { id: 'g1', name: '나무 행운 장갑', desc: '기본 행운 +1.3배 영구 증가', luckBonus: 1.3, coinCost: 50, req: { aura_0: 3, aura_1: 2 } },
+  { id: 'g2', name: '수정 건틀릿', desc: '기본 행운 +1.8배 영구 증가', luckBonus: 1.8, coinCost: 250, req: { aura_4: 2, aura_6: 2, aura_7: 1 } },
+  { id: 'g3', name: '화염의 건틀릿', desc: '기본 행운 +2.6배 영구 증가', luckBonus: 2.6, coinCost: 1000, req: { aura_9: 3, aura_15: 2, aura_17: 1 } },
+  { id: 'g4', name: '번개 군주의 장갑', desc: '기본 행운 +4.0배 영구 증가', luckBonus: 4.0, coinCost: 3500, req: { aura_11: 3, aura_20: 2, aura_23: 1 } },
+  { id: 'g5', name: '태양빛 건틀릿', desc: '기본 행운 +6.5배 영구 증가', luckBonus: 6.5, coinCost: 12000, req: { aura_27: 2, aura_29: 2, aura_32: 1 } },
+  { id: 'g6', name: '성운의 건틀릿', desc: '기본 행운 +11.0배 영구 증가', luckBonus: 11.0, coinCost: 40000, req: { aura_30: 2, aura_31: 2, aura_34: 1 } },
+  { id: 'g7', name: '제우스의 건틀릿', desc: '기본 행운 +18.0배 영구 증가', luckBonus: 18.0, coinCost: 120000, req: { aura_40: 2, aura_41: 1, aura_45: 1 } },
+  { id: 'g8', name: '블랙홀 건틀릿', desc: '기본 행운 +30.0배 영구 증가', luckBonus: 30.0, coinCost: 400000, req: { aura_48: 2, aura_50: 1, aura_53: 1 } },
+  { id: 'g9', name: '대천사의 건틀릿', desc: '기본 행운 +55.0배 영구 증가', luckBonus: 55.0, coinCost: 1500000, req: { aura_63: 1, aura_67: 1, aura_75: 1 } },
+  { id: 'g10', name: 'SOL : 창조주의 건틀릿', desc: '기본 행운 +120.0배 영구 증가', luckBonus: 120.0, coinCost: 10000000, req: { aura_83: 1, aura_89: 1, aura_95: 1 } }
+];
+
+const WEATHERS = [
+  { id: 'clear', name: '☀️ 맑음 (Clear)', desc: '기본 확률 적용 중', mult: 1.0, color: '#070913' },
+  { id: 'aurora', name: '🌌 오로라 (Aurora)', desc: '전체 행운 +1.5배 상승!', mult: 1.5, color: '#061a18' },
+  { id: 'starfall', name: '🌠 유성우 (Starfall)', desc: '전체 행운 +2.0배 & 별 조각 2배!', mult: 2.0, color: '#100a26' },
+  { id: 'eclipse', name: '🌑 개기일식 (Eclipse)', desc: '전체 행운 +3.0배 폭증!', mult: 3.0, color: '#1c070b' }
+];
+
+const QUESTS = [
+  { id: 'q1', title: '초보 모험가', desc: '뽑기 20회 달성', target: 20, type: 'rolls', rewardCoins: 150 },
+  { id: 'q2', title: '별 조각 수집가', desc: '필드에서 별 조각 5개 줍기', target: 5, type: 'stars', rewardCoins: 300 },
+  { id: 'q3', title: '도감 수집가 I', desc: '서로 다른 오라 15종 발견', target: 15, type: 'disc', rewardCoins: 800 },
+  { id: 'q4', title: '숙련된 뽑기꾼', desc: '뽑기 200회 달성', target: 200, type: 'rolls', rewardCoins: 2500 },
+  { id: 'q5', title: '도감 수집가 II', desc: '서로 다른 오라 40종 발견', target: 40, type: 'disc', rewardCoins: 10000 }
+];
+
+/* =========================================
+   3. 플레이어 상태 및 저장 시스템
+   ========================================= */
+let state = {
+  coins: 100,
+  rolls: 0,
+  starsCollected: 0,
+  equippedAura: 'aura_0',
+  inventory: { aura_0: 1 },
+  potions: { luck1: 1 },
+  activeBuffs: [],
+  craftedGears: [],
+  equippedGear: null,
+  discovered: ['aura_0'],
+  claimedQuests: []
+};
+
+function saveGame() {
+  localStorage.setItem('sol_cosmic_save_v1', JSON.stringify(state));
+}
+
+function loadGame() {
+  const saved = localStorage.getItem('sol_cosmic_save_v1');
+  if (saved) {
+    try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+  }
+}
+
+function exportSave() {
+  const code = btoa(encodeURIComponent(JSON.stringify(state)));
+  prompt("세이브 코드를 복사해서 보관하세요:", code);
+}
+
+function importSave() {
+  const code = prompt("복사해둔 세이브 코드를 붙여넣으세요:");
+  if (!code) return;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(atob(code)));
+    state = { ...state, ...parsed };
+    saveGame();
+    equipAura(state.equippedAura);
+    updateUI();
+    showToast("세이브 데이터를 성공적으로 불러왔습니다!");
+  } catch (e) {
+    alert("잘못된 세이브 코드입니다.");
+  }
+}
+
+/* =========================================
+   4. 행운 계산 & RNG 뽑기 로직
+   ========================================= */
+let currentWeather = WEATHERS[0];
+
+function getTotalLuck() {
+  let luck = 1.0;
+  // 장갑 보너스
+  if (state.equippedGear) {
+    const g = GAUNTLETS.find(item => item.id === state.equippedGear);
+    if (g) luck *= g.luckBonus;
+  }
+  // 날씨 보너스
+  luck *= currentWeather.mult;
+  // 10회마다 보너스 롤
+  if ((state.rolls + 1) % 10 === 0) luck *= 2.0;
+
+  // 물약 버프
+  const now = Date.now();
+  state.activeBuffs = state.activeBuffs.filter(b => b.oneShot || b.expireAt > now);
+  state.activeBuffs.forEach(b => { luck *= b.mult; });
+
+  return luck;
+}
+
+let isRolling = false;
+let autoRoll = false;
+let autoTimer = null;
+
+function rollAura() {
+  const luck = getTotalLuck();
+  state.rolls++;
+  state.activeBuffs = state.activeBuffs.filter(b => !b.oneShot);
+
+  let chosen = AURAS[0];
+  for (let i = AURAS.length - 1; i >= 0; i--) {
+    const aura = AURAS[i];
+    const effectiveRarity = Math.max(1, aura.rarity / luck);
+    if (Math.random() < (1 / effectiveRarity)) {
+      chosen = aura;
+      break;
+    }
+  }
+  return chosen;
+}
+
+async function handleRoll() {
+  if (isRolling) return;
+  isRolling = true;
+  document.getElementById('roll-btn').disabled = true;
+
+  const result = rollAura();
+
+  if (result.cutscene) {
+    await playCutscene(result);
+  }
+
+  state.inventory[result.id] = (state.inventory[result.id] || 0) + 1;
+  if (!state.discovered.includes(result.id)) {
+    state.discovered.push(result.id);
+  }
+
+  const curObj = AURAS.find(a => a.id === state.equippedAura) || AURAS[0];
+  if (result.rarity >= curObj.rarity) {
+    equipAura(result.id);
+  }
+
+  showRollPopup(result);
+  playRollSound(result.rarity);
+  updateUI();
+  saveGame();
+
+  const hasHaste = state.activeBuffs.some(b => b.haste);
+  setTimeout(() => {
+    isRolling = false;
+    document.getElementById('roll-btn').disabled = false;
+  }, hasHaste ? 180 : 350);
+}
+
+function toggleAuto() {
+  autoRoll = !autoRoll;
+  const btn = document.getElementById('auto-btn');
+  btn.textContent = autoRoll ? '⚡ AUTO: ON' : '⚡ AUTO: OFF';
+  btn.classList.toggle('active', autoRoll);
+
+  if (autoRoll) {
+    autoTimer = setInterval(() => {
+      if (!isRolling) handleRoll();
+    }, 300);
+  } else {
+    clearInterval(autoTimer);
+  }
+}
+
+/* =========================================
+   5. 컷신 & 효과음
+   ========================================= */
+function playCutscene(aura) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('cutscene-overlay');
+    const star = document.getElementById('cutscene-star');
+    const text = document.getElementById('cutscene-text');
+
+    overlay.style.display = 'flex';
+    overlay.classList.add('shake');
+    star.style.background = aura.color;
+    star.style.boxShadow = `0 0 90px 45px ${aura.color}`;
+    text.style.color = aura.color;
+    text.textContent = `1 IN ${aura.rarity.toLocaleString()} AWAKENING...`;
+
+    playCutsceneSound();
+
+    setTimeout(() => {
+      overlay.classList.remove('shake');
+      overlay.style.display = 'none';
+      resolve();
+    }, 2000);
+  });
+}
+
+function showRollPopup(aura) {
+  const popup = document.getElementById('roll-popup');
+  document.getElementById('popup-name').textContent = aura.name;
+  document.getElementById('popup-name').style.color = aura.color;
+  document.getElementById('popup-rarity').textContent = `1 in ${aura.rarity.toLocaleString()}`;
+  popup.classList.add('show');
+  setTimeout(() => popup.classList.remove('show'), 850);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = 1;
+  setTimeout(() => { t.style.opacity = 0; }, 1800);
+}
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playRollSound(rarity) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = rarity >= 10000 ? 'sawtooth' : 'sine';
+  osc.frequency.setValueAtTime(rarity >= 10000 ? 150 : 440, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(rarity >= 10000 ? 55 : 880, audioCtx.currentTime + 0.22);
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.22);
+}
+
+function playCutsceneSound() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(55, audioCtx.currentTime);
+  osc.frequency.linearRampToValueAtTime(240, audioCtx.currentTime + 1.9);
+  gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2.0);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 2.0);
+}
+
+/* =========================================
+   6. 인벤토리, 상점, 장갑 조합, 퀘스트 액션
+   ========================================= */
+function equipAura(id) {
+  state.equippedAura = id;
+  const aura = AURAS.find(a => a.id === id) || AURAS[0];
+  const nameEl = document.getElementById('current-aura-name');
+  nameEl.textContent = aura.name;
+  nameEl.style.color = aura.color;
+  document.getElementById('current-aura-rarity').textContent = `1 in ${aura.rarity.toLocaleString()}`;
+  initAuraParticles(aura);
+  updateUI();
+  saveGame();
+}
+
+function sellAura(id) {
+  if ((state.inventory[id] || 0) <= 0) return;
+  const aura = AURAS.find(a => a.id === id);
+  state.inventory[id]--;
+  state.coins += aura.sell;
+  updateUI();
+  renderInventory();
+  saveGame();
+}
+
+function sellAllDuplicates() {
+  let earned = 0;
+  AURAS.forEach(a => {
+    const cnt = state.inventory[a.id] || 0;
+    if (cnt > 1) {
+      const sellCnt = cnt - 1;
+      state.inventory[a.id] = 1;
+      earned += sellCnt * a.sell;
+    }
+  });
+  state.coins += earned;
+  showToast(`중복 오라 일괄 판매로 ${earned.toLocaleString()} 코인 획득!`);
+  updateUI();
+  renderInventory();
+  saveGame();
+}
+
+function buyPotion(id) {
+  const pot = POTIONS.find(p => p.id === id);
+  if (state.coins < pot.cost) return alert('코인이 부족합니다!');
+  state.coins -= pot.cost;
+  state.potions[id] = (state.potions[id] || 0) + 1;
+  updateUI();
+  renderShop();
+  saveGame();
+}
+
+function usePotion(id) {
+  if ((state.potions[id] || 0) <= 0) return;
+  const pot = POTIONS.find(p => p.id === id);
+  state.potions[id]--;
+  state.activeBuffs.push({
+    id: pot.id,
+    name: pot.name,
+    mult: pot.mult,
+    haste: pot.haste || false,
+    oneShot: pot.oneShot || false,
+    expireAt: Date.now() + pot.duration * 1000
+  });
+  updateUI();
+  renderInventory();
+  saveGame();
+}
+
+function craftGauntlet(id) {
+  const g = GAUNTLETS.find(item => item.id === id);
+  if (state.coins < g.coinCost) return alert('코인이 부족합니다!');
+  for (const [auraId, reqCnt] of Object.entries(g.req)) {
+    if ((state.inventory[auraId] || 0) < reqCnt) {
+      return alert('필요한 오라 재료가 부족합니다!');
+    }
+  }
+  state.coins -= g.coinCost;
+  for (const [auraId, reqCnt] of Object.entries(g.req)) {
+    state.inventory[auraId] -= reqCnt;
+  }
+  state.craftedGears.push(id);
+  state.equippedGear = id;
+  showToast(`🧤 ${g.name} 제작 및 장착 완료!`);
+  updateUI();
+  renderCraft();
+  saveGame();
+}
+
+function toggleGauntlet(id) {
+  state.equippedGear = (state.equippedGear === id) ? null : id;
+  updateUI();
+  renderCraft();
+  saveGame();
+}
+
+function claimQuest(id) {
+  if (state.claimedQuests.includes(id)) return;
+  const q = QUESTS.find(item => item.id === id);
+  state.claimedQuests.push(id);
+  state.coins += q.rewardCoins;
+  showToast(`퀘스트 보상 ${q.rewardCoins.toLocaleString()} 코인 수령!`);
+  updateUI();
+  renderQuests();
+  saveGame();
+}
+
+/* =========================================
+   7. UI 렌더링
+   ========================================= */
+function updateUI() {
+  document.getElementById('stat-coins').textContent = state.coins.toLocaleString();
+  document.getElementById('stat-rolls').textContent = state.rolls.toLocaleString();
+  document.getElementById('stat-luck').textContent = getTotalLuck().toFixed(2) + 'x';
+  document.getElementById('stat-disc').textContent = `${state.discovered.length} / ${AURAS.length}`;
+
+  const gear = GAUNTLETS.find(g => g.id === state.equippedGear);
+  document.getElementById('stat-gear').textContent = gear ? gear.name : '없음';
+
+  const buffList = document.getElementById('buff-list');
+  const now = Date.now();
+  buffList.innerHTML = state.activeBuffs.map(b => {
+    const timeStr = b.oneShot ? '1회 남음' : `${Math.max(0, Math.ceil((b.expireAt - now)/1000))}초`;
+    return `<div class="buff-tag">✨ ${b.name} (${timeStr})</div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  closeModals();
+  document.getElementById(id).classList.add('open');
+  if (id === 'inv-modal') renderInventory();
+  if (id === 'shop-modal') renderShop();
+  if (id === 'craft-modal') renderCraft();
+  if (id === 'quest-modal') renderQuests();
+  if (id === 'index-modal') renderIndex();
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+}
+
+function renderInventory() {
+  const container = document.getElementById('inv-list');
+  let html = '';
+
+  POTIONS.forEach(p => {
+    const cnt = state.potions[p.id] || 0;
+    if (cnt > 0) {
+      html += `
+        <div class="card" style="border-color:#a29bfe;">
+          <div><h4>🧪 ${p.name} (x${cnt})</h4><p>${p.desc}</p></div>
+          <div class="card-actions">
+            <button class="btn" style="background:#6c5ce7;" onclick="usePotion('${p.id}')">사용하기</button>
+          </div>
+        </div>`;
+    }
+  });
+
+  // 희귀도 높은 순으로 인벤토리 표시
+  [...AURAS].reverse().forEach(a => {
+    const cnt = state.inventory[a.id] || 0;
+    if (cnt > 0) {
+      const isEq = state.equippedAura === a.id;
+      html += `
+        <div class="card" style="border-color:${a.color};">
+          <div>
+            <h4 style="color:${a.color}">${a.name} (x${cnt})</h4>
+            <p>1 in ${a.rarity.toLocaleString()} | 판매: ${a.sell.toLocaleString()} 코인</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn" onclick="equipAura('${a.id}')">${isEq ? '장착중' : '장착'}</button>
+            <button class="btn" onclick="sellAura('${a.id}')">1개 판매</button>
+          </div>
+        </div>`;
+    }
+  });
+  container.innerHTML = html || '<p>보유한 아이템이 없습니다.</p>';
+}
+
+function renderShop() {
+  document.getElementById('shop-list').innerHTML = POTIONS.map(p => `
+    <div class="card">
+      <div>
+        <h4>🧪 ${p.name}</h4>
+        <p>${p.desc}</p>
+        <p style="color:#ffeaa7; margin-top:5px;">가격: ${p.cost.toLocaleString()} 코인</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn" onclick="buyPotion('${p.id}')">구매하기</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCraft() {
+  document.getElementById('craft-list').innerHTML = GAUNTLETS.map(g => {
+    const owned = state.craftedGears.includes(g.id);
+    const isEq = state.equippedGear === g.id;
+    const reqText = Object.entries(g.req).map(([id, cnt]) => {
+      const aura = AURAS.find(a => a.id === id);
+      const have = state.inventory[id] || 0;
+      return `${aura.name} (${have}/${cnt})`;
+    }).join(', ');
+
+    return `
+      <div class="card" style="border-color:${isEq ? '#55efc4' : 'rgba(255,255,255,0.16)'}">
+        <div>
+          <h4>🧤 ${g.name}</h4>
+          <p>${g.desc}</p>
+          <p style="margin-top:6px; color:#74b9ff;">재료: ${reqText} + ${g.coinCost.toLocaleString()} 코인</p>
+        </div>
+        <div class="card-actions">
+          ${owned 
+            ? `<button class="btn" style="background:${isEq ? '#00b894' : ''}" onclick="toggleGauntlet('${g.id}')">${isEq ? '장착 해제' : '장착하기'}</button>`
+            : `<button class="btn" onclick="craftGauntlet('${g.id}')">조합하기</button>`}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderQuests() {
+  document.getElementById('quest-list').innerHTML = QUESTS.map(q => {
+    const claimed = state.claimedQuests.includes(q.id);
+    let cur = 0;
+    if (q.type === 'rolls') cur = state.rolls;
+    if (q.type === 'stars') cur = state.starsCollected;
+    if (q.type === 'disc') cur = state.discovered.length;
+    const done = cur >= q.target;
+
+    return `
+      <div class="card">
+        <div>
+          <h4>📜 ${q.title}</h4>
+          <p>${q.desc} (${Math.min(cur, q.target)} / ${q.target})</p>
+          <p style="color:#ffeaa7; margin-top:4px;">보상: ${q.rewardCoins.toLocaleString()} 코인</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn" ${(!done || claimed) ? 'disabled' : ''} onclick="claimQuest('${q.id}')">
+            ${claimed ? '수령 완료' : (done ? '보상 받기' : '진행중')}
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderIndex() {
+  document.getElementById('index-list').innerHTML = AURAS.map((a, i) => {
+    const found = state.discovered.includes(a.id);
+    return `
+      <div class="card" style="opacity:${found ? 1 : 0.35}; border-color:${found ? a.color : '#333'}">
+        <h4 style="color:${found ? a.color : '#777'}">#${i+1} ${found ? a.name : '???'}</h4>
+        <p>1 in ${a.rarity.toLocaleString()}</p>
+      </div>`;
+  }).join('');
+}
+
+/* =========================================
+   8. 광활한 오픈월드 맵 (4000x4000) & 이펙트 렌더러
+   ========================================= */
+const canvas = document.getElementById('world-canvas');
+const ctx = canvas.getContext('2d');
+const miniCanvas = document.getElementById('minimap');
+const miniCtx = miniCanvas.getContext('2d');
+
+const WORLD_SIZE = 4000;
+const player = { x: 2000, y: 2000, speed: 6, radius: 16 };
+const keys = {};
+
+window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// 월드 랜드마크 (신전, 제단, 숲, 유적 등)
+const LANDMARKS = [
+  { name: '🏛️ 중앙 소환 신전', x: 2000, y: 2000, r: 220, color: 'rgba(108, 92, 231, 0.25)' },
+  { name: '🌟 별빛 관측소', x: 900, y: 900, r: 180, color: 'rgba(253, 203, 110, 0.22)' },
+  { name: '❄️ 만년설 빙하 제단', x: 3100, y: 950, r: 190, color: 'rgba(129, 236, 236, 0.22)' },
+  { name: '🌋 용암 심연의 균열', x: 950, y: 3100, r: 200, color: 'rgba(255, 118, 117, 0.22)' },
+  { name: '🌌 공허의 끝자락', x: 3150, y: 3150, r: 210, color: 'rgba(162, 155, 254, 0.22)' }
+];
+
+// 월드 배경 장식 (나무/바위/수정)
+const WORLD_PROPS = Array.from({ length: 180 }, () => ({
+  x: Math.random() * WORLD_SIZE,
+  y: Math.random() * WORLD_SIZE,
+  size: Math.random() * 18 + 8,
+  color: ['#1e272e', '#2f3640', '#192a56', '#2c2c54'][Math.floor(Math.random() * 4)]
+}));
+
+// 필드 수집용 별 조각 아이템
+let fieldStars = [];
+function spawnFieldStar() {
+  if (fieldStars.length >= 25) return;
+  fieldStars.push({
+    x: 200 + Math.random() * (WORLD_SIZE - 400),
+    y: 200 + Math.random() * (WORLD_SIZE - 400),
+    isPotion: Math.random() < 0.2
+  });
+}
+for (let i = 0; i < 18; i++) spawnFieldStar();
+setInterval(spawnFieldStar, 4000);
+
+// 날씨 자동 변경 (45초마다)
+setInterval(() => {
+  currentWeather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+  document.getElementById('weather-name').textContent = `날씨: ${currentWeather.name}`;
+  document.getElementById('weather-desc').textContent = currentWeather.desc;
+  showToast(`날씨가 [${currentWeather.name}] 상태로 변경되었습니다!`);
+}, 45000);
+
+// 오라 파티클 시스템
+let auraParticles = [];
+let angle = 0;
+
+function initAuraParticles(aura) {
+  auraParticles = [];
+  for (let i = 0; i < aura.particles; i++) {
+    auraParticles.push({
+      ox: (Math.random() - 0.5) * 260,
+      oy: (Math.random() - 0.5) * 260,
+      size: Math.random() * 3.5 + 1,
+      speedY: -(Math.random() * 1.5 + 0.4),
+      alpha: Math.random()
+    });
+  }
+}
+
+function updatePlayer() {
+  let dx = 0, dy = 0;
+  if (keys['w'] || keys['arrowup']) dy -= 1;
+  if (keys['s'] || keys['arrowdown']) dy += 1;
+  if (keys['a'] || keys['arrowleft']) dx -= 1;
+  if (keys['d'] || keys['arrowright']) dx += 1;
+
+  if (dx !== 0 || dy !== 0) {
+    const len = Math.hypot(dx, dy);
+    player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x + (dx / len) * player.speed));
+    player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y + (dy / len) * player.speed));
+  }
+
+  // 별 조각 획득 체크
+  for (let i = fieldStars.length - 1; i >= 0; i--) {
+    const s = fieldStars[i];
+    if (Math.hypot(player.x - s.x, player.y - s.y) < 38) {
+      fieldStars.splice(i, 1);
+      state.starsCollected++;
+      if (s.isPotion) {
+        state.potions.luck1 = (state.potions.luck1 || 0) + 1;
+        showToast("🌠 필드에서 [행운의 물약 I]을 주웠습니다!");
+      } else {
+        const bonus = (currentWeather.id === 'starfall' ? 100 : 50);
+        state.coins += bonus;
+        showToast(`⭐ 별 조각 획득! (+${bonus} 코인)`);
+      }
+      updateUI();
+      saveGame();
+    }
+  }
+}
+
+function renderWorld() {
+  updatePlayer();
+
+  // 카메라 좌표 (플레이어 중심)
+  const camX = player.x - canvas.width / 2;
+  const camY = player.y - canvas.height / 2;
+
+  ctx.fillStyle = currentWeather.color;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  // 1. 월드 격자 바닥 (광활한 공간감)
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+  ctx.lineWidth = 1;
+  const gridSize = 100;
+  const startX = Math.floor(camX / gridSize) * gridSize;
+  const startY = Math.floor(camY / gridSize) * gridSize;
+  for (let x = startX; x < camX + canvas.width + gridSize; x += gridSize) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_SIZE); ctx.stroke();
+  }
+  for (let y = startY; y < camY + canvas.height + gridSize; y += gridSize) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke();
+  }
+
+  // 월드 외곽 경계선
+  ctx.strokeStyle = '#ff7675';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+  // 2. 랜드마크 구역 렌더링
+  LANDMARKS.forEach(lm => {
+    ctx.fillStyle = lm.color;
+    ctx.beginPath();
+    ctx.arc(lm.x, lm.y, lm.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px Noto Sans KR';
+    ctx.textAlign = 'center';
+    ctx.fillText(lm.name, lm.x, lm.y - lm.r - 12);
+  });
+
+  // 3. 월드 지형 오브젝트
+  WORLD_PROPS.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 4. 필드 별 조각 아이템
+  fieldStars.forEach(s => {
+    ctx.save();
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = s.isPotion ? '#a29bfe' : '#ffeaa7';
+    ctx.fillStyle = s.isPotion ? '#a29bfe' : '#ffeaa7';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // 5. 플레이어 장착 오라 이펙트 (캐릭터 중심)
+  const aura = AURAS.find(a => a.id === state.equippedAura) || AURAS[0];
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  // 중앙 오라 빛무리
+  const grad = ctx.createRadialGradient(player.x, player.y, 5, player.x, player.y, 120 + aura.rings * 16);
+  grad.addColorStop(0, aura.color);
+  grad.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, 120 + aura.rings * 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 회전 마법진 링
+  angle += 0.02;
+  ctx.strokeStyle = aura.color;
+  ctx.lineWidth = 2;
+  for (let r = 1; r <= aura.rings; r++) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(angle * (r % 2 === 0 ? 1 : -1) * (1 + r * 0.08));
+    const radius = 32 + r * 18;
+    ctx.beginPath();
+    const sides = r + 2;
+    for (let s = 0; s <= sides; s++) {
+      const theta = (s / sides) * Math.PI * 2;
+      const px = Math.cos(theta) * radius;
+      const py = Math.sin(theta) * radius;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 오라 파티클
+  ctx.fillStyle = aura.color;
+  auraParticles.forEach(p => {
+    p.oy += p.speedY;
+    if (p.oy < -140) p.oy = 140;
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.arc(player.x + p.ox, player.y + p.oy, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+
+  // 6. 플레이어 캐릭터 & 장착 건틀릿 표시
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = aura.color;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // 장갑 장착 시 양손 빛나는 건틀릿 표시
+  if (state.equippedGear) {
+    ctx.fillStyle = '#ffeaa7';
+    ctx.beginPath();
+    ctx.arc(player.x - 20, player.y + 4, 6, 0, Math.PI * 2);
+    ctx.arc(player.x + 20, player.y + 4, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  // 미니맵 렌더링
+  renderMinimap();
+  requestAnimationFrame(renderWorld);
+}
+
+function renderMinimap() {
+  miniCtx.fillStyle = '#090b14';
+  miniCtx.fillRect(0, 0, 130, 130);
+  const scale = 130 / WORLD_SIZE;
+
+  // 랜드마크 점
+  LANDMARKS.forEach(lm => {
+    miniCtx.fillStyle = 'rgba(162, 155, 254, 0.5)';
+    miniCtx.beginPath();
+    miniCtx.arc(lm.x * scale, lm.y * scale, 5, 0, Math.PI * 2);
+    miniCtx.fill();
+  });
+
+  // 별 조각 점
+  fieldStars.forEach(s => {
+    miniCtx.fillStyle = '#ffeaa7';
+    miniCtx.fillRect(s.x * scale - 1.5, s.y * scale - 1.5, 3, 3);
+  });
+
+  // 내 위치 (빨간 점)
+  miniCtx.fillStyle = '#ff7675';
+  miniCtx.beginPath();
+  miniCtx.arc(player.x * scale, player.y * scale, 3.5, 0, Math.PI * 2);
+  miniCtx.fill();
+}
+
+// 초기화 실행
+loadGame();
+equipAura(state.equippedAura);
+setInterval(updateUI, 1000);
+renderWorld();
+</script>
+</body>
+</html>
