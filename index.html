@@ -3,15 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SOL'S RNG 3D V3 : UNIQUE CUTSCENES & 200 AURAS</title>
+<title>ASTRAL RNG 3D : REMASTERED EDITION</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
 
   :root {
-    --bg-dark: #05050a;
-    --panel-bg: rgba(10, 12, 22, 0.88);
-    --border-color: rgba(255, 255, 255, 0.18);
+    --bg-dark: #070913;
+    --panel-bg: rgba(13, 16, 28, 0.92);
+    --card-bg: rgba(22, 26, 44, 0.85);
+    --border-color: rgba(255, 255, 255, 0.16);
+    --primary: #6c5ce7;
+    --success: #00b894;
+    --danger: #d63031;
+    --gold: #ffeaa7;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -33,169 +38,177 @@
   }
   .interactive { pointer-events: auto; }
 
-  /* 상단 정보 바 */
-  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  /* 상단 스탯 및 날씨 UI */
+  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .stats-box {
     background: var(--panel-bg); border: 1px solid var(--border-color);
-    padding: 10px 18px; border-radius: 12px; backdrop-filter: blur(12px);
-    display: flex; flex-wrap: wrap; gap: 18px; font-weight: 700;
+    padding: 12px 20px; border-radius: 14px; backdrop-filter: blur(12px);
+    display: flex; flex-wrap: wrap; gap: 22px; box-shadow: 0 8px 25px rgba(0,0,0,0.4);
   }
-  .stat-item span { color: #a29bfe; font-size: 0.72rem; display: block; }
-  .stat-item strong { font-size: 1.05rem; }
+  .stat-item span { color: #a29bfe; font-size: 0.72rem; font-weight: 700; display: block; letter-spacing: 0.5px; }
+  .stat-item strong { font-size: 1.1rem; font-weight: 900; }
 
   .weather-box {
     background: var(--panel-bg); border: 1px solid var(--border-color);
-    padding: 10px 16px; border-radius: 12px; backdrop-filter: blur(12px); text-align: right;
+    padding: 12px 18px; border-radius: 14px; backdrop-filter: blur(12px); text-align: right;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
   }
-  .weather-title { font-size: 0.85rem; color: #ffeaa7; font-weight: 700; }
-  .weather-desc { font-size: 0.75rem; color: #ccc; }
+  .weather-title { font-size: 0.9rem; color: var(--gold); font-weight: 900; }
+  .weather-desc { font-size: 0.78rem; color: #ccc; margin-top: 2px; }
 
-  .buff-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .buff-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .buff-tag {
-    background: rgba(108, 92, 231, 0.4); border: 1px solid #a29bfe;
-    padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: bold;
+    background: rgba(108, 92, 231, 0.45); border: 1px solid #a29bfe;
+    padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
   }
 
   /* 미니맵 */
   .minimap-wrap {
-    position: fixed; top: 92px; right: 16px; z-index: 15;
+    position: fixed; top: 105px; right: 16px; z-index: 15;
     background: var(--panel-bg); border: 1px solid var(--border-color);
-    border-radius: 10px; padding: 6px; text-align: center;
+    border-radius: 12px; padding: 8px; text-align: center;
   }
-  #minimap { width: 135px; height: 135px; background: #080a12; border-radius: 6px; display: block; }
-  .controls-hint { font-size: 0.68rem; color: #bbb; margin-top: 4px; line-height: 1.3; }
+  #minimap { width: 140px; height: 140px; background: #090d1a; border-radius: 8px; display: block; }
+  .controls-hint { font-size: 0.7rem; color: #bbb; margin-top: 6px; line-height: 1.35; }
 
-  /* NPC 상호작용 프롬프트 & 대화창 */
+  /* NPC 프롬프트 및 대화창 */
   #npc-prompt {
-    display: none; position: fixed; top: 58%; left: 50%; transform: translate(-50%, -50%);
-    background: rgba(15, 18, 32, 0.92); border: 2px solid #ffeaa7;
-    padding: 10px 22px; border-radius: 30px; font-weight: 900; font-size: 0.95rem;
-    z-index: 25; box-shadow: 0 0 20px rgba(255, 234, 167, 0.4);
-    animation: floatPrompt 1s infinite alternate;
+    display: none; position: fixed; top: 56%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(15, 18, 32, 0.95); border: 2px solid var(--gold);
+    padding: 10px 24px; border-radius: 30px; font-weight: 900; font-size: 0.95rem;
+    z-index: 25; box-shadow: 0 0 25px rgba(255, 234, 167, 0.45);
   }
-  @keyframes floatPrompt { from { transform: translate(-50%, -48%); } to { transform: translate(-50%, -55%); } }
-
   #npc-dialog {
-    display: none; position: fixed; bottom: 135px; left: 50%; transform: translateX(-50%);
-    width: 90%; max-width: 620px; background: rgba(10, 12, 24, 0.96);
-    border: 2px solid #a29bfe; border-radius: 16px; padding: 20px; z-index: 45;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+    display: none; position: fixed; bottom: 145px; left: 50%; transform: translateX(-50%);
+    width: 90%; max-width: 600px; background: rgba(12, 15, 28, 0.98);
+    border: 2px solid #a29bfe; border-radius: 16px; padding: 22px; z-index: 45;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.9);
   }
   #npc-dialog.open { display: block; }
-  .npc-name { font-size: 1.15rem; font-weight: 900; color: #ffeaa7; margin-bottom: 6px; }
-  .npc-text { font-size: 0.95rem; color: #eee; line-height: 1.5; margin-bottom: 14px; }
+  .npc-name { font-size: 1.2rem; font-weight: 900; color: var(--gold); margin-bottom: 8px; }
+  .npc-text { font-size: 0.95rem; color: #eee; line-height: 1.55; margin-bottom: 16px; }
   .npc-choices { display: flex; gap: 10px; justify-content: flex-end; }
 
-  /* 하단 컨트롤 */
-  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  /* 하단 컨트롤 영역 */
+  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .equipped-banner {
-    text-align: center; background: rgba(0, 0, 0, 0.65);
-    padding: 6px 28px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.16);
-    backdrop-filter: blur(6px);
+    text-align: center; background: rgba(8, 10, 18, 0.78);
+    padding: 8px 34px; border-radius: 40px; border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px);
   }
   #current-aura-name {
-    font-family: 'Cinzel', 'Noto Sans KR', serif; font-size: 1.85rem; font-weight: 900;
-    text-shadow: 0 0 22px currentColor;
+    font-family: 'Cinzel', 'Noto Sans KR', serif; font-size: 1.9rem; font-weight: 900;
+    text-shadow: 0 0 24px currentColor;
   }
-  #current-aura-rarity { font-size: 0.88rem; color: #ddd; font-weight: 700; }
+  #current-aura-rarity { font-size: 0.9rem; color: #ddd; font-weight: 700; margin-top: 2px; }
 
-  .roll-area { display: flex; gap: 10px; align-items: center; }
+  .roll-area { display: flex; gap: 12px; align-items: center; }
   .btn {
-    background: var(--panel-bg); color: white; border: 1px solid var(--border-color);
-    padding: 10px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 700;
-    cursor: pointer; transition: 0.15s; backdrop-filter: blur(8px);
+    background: var(--card-bg); color: #fff; border: 1px solid var(--border-color);
+    padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
-  .btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
-  .btn:active { transform: translateY(0); }
+  .btn:hover:not(:disabled) { background: rgba(255,255,255,0.18); transform: translateY(-2px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary { background: var(--primary); border-color: #a29bfe; }
+  .btn-primary:hover:not(:disabled) { background: #5849c4; }
+  .btn-success { background: var(--success); border-color: #55efc4; color: #051b14; font-weight: 900; }
+  .btn-success:hover:not(:disabled) { background: #00a383; }
+  .btn-danger { background: var(--danger); border-color: #ff7675; }
+  .btn-danger:hover:not(:disabled) { background: #b82526; }
 
   #roll-btn {
     background: linear-gradient(135deg, #6c5ce7, #a29bfe); border: none;
-    padding: 14px 42px; font-size: 1.25rem; font-weight: 900; border-radius: 14px;
-    box-shadow: 0 0 28px rgba(108, 92, 231, 0.75);
+    padding: 14px 46px; font-size: 1.3rem; font-weight: 900; border-radius: 14px;
+    box-shadow: 0 0 30px rgba(108, 92, 231, 0.75);
   }
-  #roll-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-auto.active { background: #00b894; border-color: #55efc4; box-shadow: 0 0 15px rgba(0, 184, 148, 0.6); }
+  .btn-auto.active { background: var(--success); color: #051b14; border-color: #55efc4; }
 
   .menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-  /* 모달 & 인벤토리 */
+  /* 모달 공통 구조 (완벽 정리된 레이아웃) */
   .modal {
     display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 92%; max-width: 940px; height: 82vh;
-    background: rgba(9, 11, 19, 0.98); border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 18px; z-index: 50; padding: 22px; flex-direction: column;
-    box-shadow: 0 25px 70px rgba(0,0,0,0.95);
+    width: 94%; max-width: 1020px; height: 84vh;
+    background: #0b0e1a; border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 18px; z-index: 50; padding: 24px; flex-direction: column;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.95);
   }
   .modal.open { display: flex; }
 
   .modal-header {
     display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px;
-    flex-wrap: wrap; gap: 10px;
+    border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 14px;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .modal-header h3 { font-size: 1.3rem; font-weight: 900; }
+
+  /* 필터 & 검색 툴바 */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.04); padding: 12px 16px; border-radius: 12px;
+    margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.1);
+  }
+  .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-btn {
+    background: rgba(255,255,255,0.08); color: #ccc; border: 1px solid transparent;
+    padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: #a29bfe; }
+  .toolbar input, .toolbar select {
+    background: #14192b; color: #fff; border: 1px solid rgba(255,255,255,0.25);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; outline: none;
   }
 
-  .inv-toolbar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    background: rgba(255,255,255,0.04); padding: 10px 14px; border-radius: 10px;
-    margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1);
-  }
-  .inv-toolbar input, .inv-toolbar select {
-    background: #141726; color: #fff; border: 1px solid rgba(255,255,255,0.2);
-    padding: 6px 10px; border-radius: 8px; font-size: 0.85rem;
-  }
-
+  /* 카드 그리드 */
   .modal-body {
     flex: 1; overflow-y: auto;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-    gap: 12px; align-content: start; padding-right: 6px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px; align-content: start; padding-right: 6px;
   }
+  .modal-body::-webkit-scrollbar { width: 8px; }
+  .modal-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
 
   .card {
-    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-    border: 1px solid var(--border-color); border-radius: 12px; padding: 14px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-    transition: 0.2s; position: relative; overflow: hidden;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 14px; padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    transition: transform 0.15s ease;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
-  .card-badge {
-    font-size: 0.7rem; font-weight: 900; padding: 2px 8px; border-radius: 6px;
-    background: rgba(0,0,0,0.5); display: inline-block; width: fit-content;
+  .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.35); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .badge {
+    font-size: 0.72rem; font-weight: 900; padding: 3px 9px; border-radius: 6px;
+    background: rgba(0,0,0,0.55); letter-spacing: 0.5px;
   }
-  .card h4 { font-size: 1.02rem; font-weight: 900; letter-spacing: 0.5px; }
-  .card p { font-size: 0.8rem; color: #bbb; line-height: 1.4; }
-  .card-actions { display: flex; gap: 6px; margin-top: 4px; }
-  .card-actions .btn { padding: 6px 10px; font-size: 0.8rem; flex: 1; }
+  .card h4 { font-size: 1.08rem; font-weight: 900; margin-top: 6px; word-break: keep-all; }
+  .card-info { font-size: 0.82rem; color: #bbb; line-height: 1.45; margin-top: 4px; }
+  .req-box {
+    background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 8px;
+    font-size: 0.78rem; color: #dfe6e9; line-height: 1.4;
+  }
+  .card-actions { display: flex; gap: 8px; width: 100%; }
+  .card-actions .btn { flex: 1; padding: 8px 10px; font-size: 0.84rem; }
 
-  /* =========================================================
-     오라별 고유 전용 컷신 오버레이 (Dedicated Canvas + UI)
-     ========================================================= */
+  /* 고유 컷신 오버레이 */
   #cutscene-overlay {
     display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: #000; z-index: 100; justify-content: center; align-items: center;
-    overflow: hidden;
+    background: #000; z-index: 100; justify-content: center; align-items: center; overflow: hidden;
   }
-  #cutscene-canvas {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
-  }
+  #cutscene-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
   .cutscene-ui {
     position: relative; z-index: 2; text-align: center; pointer-events: none;
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
-  #cutscene-quote {
-    font-size: 1.05rem; letter-spacing: 6px; font-weight: 700; opacity: 0.9;
-    text-transform: uppercase;
-  }
+  #cutscene-quote { font-size: 1.05rem; letter-spacing: 5px; font-weight: 700; }
   #cutscene-title {
-    font-family: 'Cinzel', 'Noto Sans KR', serif;
-    font-size: 3.6rem; font-weight: 900; letter-spacing: 4px;
-    opacity: 0; transform: scale(0.6);
-    transition: all 0.55s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+    font-family: 'Cinzel', 'Noto Sans KR', serif; font-size: 3.6rem; font-weight: 900;
+    opacity: 0; transform: scale(0.6); transition: all 0.5s cubic-bezier(0.17, 0.89, 0.32, 1.28);
   }
   #cutscene-title.reveal { opacity: 1; transform: scale(1); }
-  #cutscene-rarity {
-    font-size: 1.35rem; font-weight: 900; letter-spacing: 3px;
-    opacity: 0; transition: opacity 0.5s ease 0.2s;
-  }
+  #cutscene-rarity { font-size: 1.35rem; font-weight: 900; opacity: 0; transition: opacity 0.4s ease 0.2s; }
   #cutscene-rarity.reveal { opacity: 1; }
 
   .shake { animation: screenShake 0.28s infinite; }
@@ -210,13 +223,13 @@
     z-index: 30; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.2s;
   }
   #roll-popup.show { opacity: 1; }
-  #roll-popup h2 { font-size: 2.4rem; text-shadow: 0 0 25px currentColor; }
+  #roll-popup h2 { font-size: 2.3rem; text-shadow: 0 0 25px currentColor; }
 
   #toast {
-    position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
-    background: rgba(0, 184, 148, 0.94); color: #fff; padding: 8px 20px;
-    border-radius: 20px; font-weight: bold; font-size: 0.88rem; z-index: 60;
-    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
+    background: rgba(0, 184, 148, 0.95); color: #fff; padding: 9px 22px;
+    border-radius: 24px; font-weight: 900; font-size: 0.9rem; z-index: 65;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none;
   }
 </style>
 </head>
@@ -234,7 +247,7 @@
   </div>
 </div>
 
-<!-- 뽑기 팝업 & 토스트 -->
+<!-- 뽑기 결과 팝업 & 토스트 -->
 <div id="roll-popup">
   <h2 id="popup-name">COMMON</h2>
   <p id="popup-rarity">1 in 2</p>
@@ -251,7 +264,7 @@
 
 <!-- 미니맵 -->
 <div class="minimap-wrap interactive">
-  <canvas id="minimap" width="135" height="135"></canvas>
+  <canvas id="minimap" width="140" height="140"></canvas>
   <div class="controls-hint">이동: WASD / 시점: 드래그<br>파란점: NPC / 노란점: 별조각</div>
 </div>
 
@@ -272,9 +285,9 @@
     <div class="weather-box interactive">
       <div class="weather-title" id="weather-name">☀️ 날씨: 맑음 (Clear)</div>
       <div class="weather-desc" id="weather-desc">기본 확률 적용 중</div>
-      <div style="margin-top:6px; display:flex; gap:5px; justify-content:flex-end;">
-        <button class="btn" style="padding:4px 8px; font-size:0.75rem;" onclick="exportSave()">💾 백업</button>
-        <button class="btn" style="padding:4px 8px; font-size:0.75rem;" onclick="importSave()">📂 복구</button>
+      <div style="margin-top:8px; display:flex; gap:6px; justify-content:flex-end;">
+        <button class="btn" style="padding:5px 10px; font-size:0.75rem;" onclick="exportSave()">💾 백업</button>
+        <button class="btn" style="padding:5px 10px; font-size:0.75rem;" onclick="importSave()">📂 복구</button>
       </div>
     </div>
   </div>
@@ -291,79 +304,97 @@
     </div>
 
     <div class="menu-buttons">
-      <button class="btn" onclick="openModal('inv-modal')">🎒 인벤토리 & 자동지우기</button>
+      <button class="btn" onclick="openModal('inv-modal')">🎒 인벤토리</button>
       <button class="btn" onclick="openModal('shop-modal')">🧪 물약 상점</button>
-      <button class="btn" onclick="openModal('craft-modal')">🧤 장갑 20종 제작소</button>
+      <button class="btn" onclick="openModal('craft-modal')">🧤 장갑 제작소 (20종)</button>
       <button class="btn" onclick="openModal('quest-modal')">📜 퀘스트</button>
       <button class="btn" onclick="openModal('index-modal')">📖 200종 도감</button>
     </div>
   </div>
 </div>
 
-<!-- 인벤토리 모달 -->
+<!-- 1. 인벤토리 모달 (정리된 등급 탭 & 판매/장착/자동지우기) -->
 <div id="inv-modal" class="modal interactive">
   <div class="modal-header">
-    <h3>🎒 오라 인벤토리 & 자동 지우기 설정</h3>
+    <h3>🎒 오라 인벤토리 & 물약 보관함</h3>
     <div style="display:flex; gap:8px;">
-      <button class="btn" style="background:#d63031;" onclick="sellAllDuplicates()">중복 일괄 판매</button>
-      <button class="btn" onclick="closeModals()">닫기</button>
+      <button class="btn btn-danger" onclick="sellAllDuplicates()">💰 중복 오라 일괄 판매</button>
+      <button class="btn" onclick="closeModals()">닫기 ✕</button>
     </div>
   </div>
-  <div class="inv-toolbar">
-    <span style="font-weight:bold; color:#ffeaa7;">🗑️ 자동 지우기(Auto-Delete):</span>
-    <select id="auto-delete-select" onchange="setAutoDelete(this.value)">
-      <option value="0">사용 안 함 (모두 보관)</option>
-      <option value="10">1 / 10 미만 자동 판매</option>
-      <option value="100">1 / 100 미만 자동 판매</option>
-      <option value="1000">1 / 1,000 미만 자동 판매</option>
-      <option value="10000">1 / 10,000 미만 자동 판매</option>
-      <option value="100000">1 / 100,000 미만 자동 판매</option>
-      <option value="1000000">1 / 1,000,000 미만 자동 판매</option>
-    </select>
-    <input type="text" id="inv-search" placeholder="오라 이름 검색..." oninput="renderInventory()">
+  <div class="toolbar">
+    <div class="filter-tabs" id="inv-tabs">
+      <button class="tab-btn active" onclick="setInvFilter('ALL', this)">전체</button>
+      <button class="tab-btn" onclick="setInvFilter('POTION', this)">물약</button>
+      <button class="tab-btn" onclick="setInvFilter('BASIC', this)">BASIC</button>
+      <button class="tab-btn" onclick="setInvFilter('RARE', this)">RARE</button>
+      <button class="tab-btn" onclick="setInvFilter('EPIC', this)">EPIC</button>
+      <button class="tab-btn" onclick="setInvFilter('LEGENDARY', this)">LEGENDARY</button>
+      <button class="tab-btn" onclick="setInvFilter('MYTHIC', this)">MYTHIC+</button>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <select id="auto-delete-select" onchange="setAutoDelete(this.value)" title="자동 판매 기준">
+        <option value="0">🗑️ 자동판매: 꺼짐</option>
+        <option value="10">1/10 미만 자동판매</option>
+        <option value="100">1/100 미만 자동판매</option>
+        <option value="1000">1/1,000 미만 자동판매</option>
+        <option value="10000">1/10,000 미만 자동판매</option>
+        <option value="100000">1/100,000 미만 자동판매</option>
+      </select>
+      <input type="text" id="inv-search" placeholder="이름 검색..." oninput="renderInventory()">
+    </div>
   </div>
   <div class="modal-body" id="inv-list"></div>
 </div>
 
-<!-- 상점 모달 -->
+<!-- 2. 물약 상점 모달 -->
 <div id="shop-modal" class="modal interactive">
   <div class="modal-header">
     <h3>🧪 연금술사 루나의 물약 상점</h3>
-    <button class="btn" onclick="closeModals()">닫기</button>
+    <button class="btn" onclick="closeModals()">닫기 ✕</button>
   </div>
   <div class="modal-body" id="shop-list"></div>
 </div>
 
-<!-- 장갑 조합소 모달 -->
+<!-- 3. 장갑 20종 제작소 모달 (구매 / 제작 / 장착 버튼 완비) -->
 <div id="craft-modal" class="modal interactive">
   <div class="modal-header">
-    <h3>🧤 대장장이 불칸의 건틀릿(장갑) 20종</h3>
-    <button class="btn" onclick="closeModals()">닫기</button>
+    <h3>🧤 대장장이 불칸의 건틀릿(장갑) 20종 공방</h3>
+    <button class="btn" onclick="closeModals()">닫기 ✕</button>
   </div>
   <div class="modal-body" id="craft-list"></div>
 </div>
 
-<!-- 퀘스트 모달 -->
+<!-- 4. 퀘스트 모달 -->
 <div id="quest-modal" class="modal interactive">
   <div class="modal-header">
     <h3>📜 현자 솔론의 탐험 & 뽑기 퀘스트</h3>
-    <button class="btn" onclick="closeModals()">닫기</button>
+    <button class="btn" onclick="closeModals()">닫기 ✕</button>
   </div>
   <div class="modal-body" id="quest-list"></div>
 </div>
 
-<!-- 도감 모달 -->
+<!-- 5. 200종 도감 모달 (발견/미발견 & 등급 정리) -->
 <div id="index-modal" class="modal interactive">
   <div class="modal-header">
-    <h3>📖 오라 도감 (총 200종)</h3>
-    <button class="btn" onclick="closeModals()">닫기</button>
+    <h3>📖 아스트랄 오라 도감 (총 200종)</h3>
+    <button class="btn" onclick="closeModals()">닫기 ✕</button>
+  </div>
+  <div class="toolbar">
+    <div class="filter-tabs" id="index-tabs">
+      <button class="tab-btn active" onclick="setIndexFilter('ALL', this)">전체 (200)</button>
+      <button class="tab-btn" onclick="setIndexFilter('FOUND', this)">발견함</button>
+      <button class="tab-btn" onclick="setIndexFilter('MISSING', this)">미발견</button>
+      <button class="tab-btn" onclick="setIndexFilter('MYTHIC', this)">MYTHIC 이상</button>
+    </div>
+    <input type="text" id="index-search" placeholder="도감 검색..." oninput="renderIndex()">
   </div>
   <div class="modal-body" id="index-list"></div>
 </div>
 
 <script>
 /* =========================================
-   1. 200종 오라 데이터 생성 (고유 컷신 테마 & 대사 부여)
+   1. 200종 오라 데이터 생성 (체계적 등급 & 테마 분류)
    ========================================= */
 const PREFIXES = [
   "COMMON", "UNCOMMON", "GOOD", "NATURAL", "RARE", "DIVINUS", "CRYSTAL", "WIND", "GLACIER", "EMBER",
@@ -384,26 +415,19 @@ const PALETTE = [
   "#ff5252", "#34ace0", "#ffb142", "#be2edd", "#e056fd", "#ffffff"
 ];
 
-// 오라 이름에 따른 고유 컷신 테마 & 시네마틱 대사 판별
-function getAuraCutsceneTheme(baseName, index) {
-  if (["SOLAR", "DAYBREAK", "GILDED", "PALADIN", "ARCHANGEL", "SERAPHIM", "CHERUBIM", "OPHANIM", "METATRON", "SOL", "ORDER", "GENESIS"].includes(baseName)) {
+function getAuraCutsceneTheme(baseName) {
+  if (["SOLAR", "DAYBREAK", "GILDED", "PALADIN", "ARCHANGEL", "SERAPHIM", "CHERUBIM", "OPHANIM", "METATRON", "SOL", "ORDER", "GENESIS"].includes(baseName))
     return { type: "DIVINE_SUN", quote: "천상의 성스러운 빛이 어둠을 가릅니다...", bg: "#1a1400" };
-  }
-  if (["GALAXY", "NEBULA", "STARLIGHT", "ASTRAL", "COSMIC", "METEOR", "COMET", "CELESTIAL", "INFINITY", "ETERNITY"].includes(baseName)) {
+  if (["GALAXY", "NEBULA", "STARLIGHT", "ASTRAL", "COSMIC", "METEOR", "COMET", "CELESTIAL", "INFINITY", "ETERNITY"].includes(baseName))
     return { type: "COSMIC_GALAXY", quote: "무한한 은하의 별들이 당신을 향해 수렴합니다...", bg: "#08041c" };
-  }
-  if (["BLACKHOLE", "VOID", "ABYSS", "ECLIPSE", "MIDNIGHT", "SHADOW", "CORRUPT", "WRAITH", "REAPER", "PHANTOM"].includes(baseName)) {
+  if (["BLACKHOLE", "VOID", "ABYSS", "ECLIPSE", "MIDNIGHT", "SHADOW", "CORRUPT", "WRAITH", "REAPER", "PHANTOM"].includes(baseName))
     return { type: "VOID_ECLIPSE", quote: "심연의 균열이 열리며 모든 빛을 삼킵니다...", bg: "#090012" };
-  }
-  if (["IGNIS", "MAGMA", "EMBER", "SUPERNOVA", "BERSERKER", "CHAOS", "APOCALYPSE", "RAGNAROK", "PROMETHEUS", "HYPERION"].includes(baseName)) {
+  if (["IGNIS", "MAGMA", "EMBER", "SUPERNOVA", "BERSERKER", "CHAOS", "APOCALYPSE", "RAGNAROK", "PROMETHEUS", "HYPERION"].includes(baseName))
     return { type: "INFERNO_NOVA", quote: "태초의 불꽃과 초신성이 폭발합니다!", bg: "#1f0404" };
-  }
-  if (["LIGHTNING", "ZEUS", "STORMAL", "PULSAR", "QUASAR", "VORTEX", "OVERDRIVE"].includes(baseName)) {
+  if (["LIGHTNING", "ZEUS", "STORMAL", "PULSAR", "QUASAR", "VORTEX"].includes(baseName))
     return { type: "THUNDER_STORM", quote: "하늘을 찢는 뇌전과 시공의 파동이 몰아칩니다!", bg: "#041224" };
-  }
-  if (["GLACIER", "FROSTBITE", "PERMAFROST", "AQUA", "POSEIDON", "CRYSTAL", "ETHEREAL", "MIRAGE"].includes(baseName)) {
+  if (["GLACIER", "FROSTBITE", "PERMAFROST", "AQUA", "POSEIDON", "CRYSTAL", "ETHEREAL", "MIRAGE"].includes(baseName))
     return { type: "FROST_CRYSTAL", quote: "영원의 빙하와 순수한 결정이 공명합니다...", bg: "#02181c" };
-  }
   return { type: "CHRONO_MATRIX", quote: "운명의 톱니바퀴와 차원의 경계가 무너집니다...", bg: "#0a0a14" };
 }
 
@@ -414,7 +438,7 @@ for (let i = 0; i < 200; i++) {
   const fullName = baseName + tierSuffix;
   const rarity = i === 0 ? 2 : Math.floor(2 * Math.pow(1.118, i));
   const color = PALETTE[i % PALETTE.length];
-  const theme = getAuraCutsceneTheme(baseName, i);
+  const theme = getAuraCutsceneTheme(baseName);
 
   let tierLabel = "BASIC";
   if (rarity >= 100000000) tierLabel = "TRANSCENDENT";
@@ -431,17 +455,17 @@ for (let i = 0; i < 200; i++) {
     tier: tierLabel,
     color: color,
     theme: theme,
-    sell: Math.max(1, Math.floor(Math.pow(rarity, 0.58))),
+    sell: Math.max(2, Math.floor(Math.pow(rarity, 0.58))),
     rings: Math.min(7, 1 + Math.floor(i / 28)),
     orbs: Math.min(16, 2 + Math.floor(i / 13)),
     hasPillar: rarity >= 5000,
     hasWings: rarity >= 50000,
-    cutscene: rarity >= 5000 // 1/5,000 이상부터 고유 전용 컷신 감상 가능
+    cutscene: rarity >= 5000
   });
 }
 
 /* =========================================
-   2. 물약, 장갑 20종, 날씨, 퀘스트
+   2. 물약, 장갑 20종(구매형 + 조합형), 날씨, 퀘스트
    ========================================= */
 const POTIONS = [
   { id: 'luck1', name: '행운의 물약 I', desc: '60초간 행운 1.6배 증가', cost: 40, mult: 1.6, duration: 60 },
@@ -460,26 +484,29 @@ const GAUNTLET_NAMES = [
 ];
 
 const GAUNTLETS = GAUNTLET_NAMES.map((name, idx) => {
-  const luckBonus = Number((1.35 * Math.pow(1.34, idx)).toFixed(2));
-  const coinCost = Math.floor(50 * Math.pow(2.15, idx));
-  const reqIdx1 = Math.min(195, idx * 9);
-  const reqIdx2 = Math.min(198, idx * 9 + 3);
+  const luckBonus = Number((1.4 * Math.pow(1.35, idx)).toFixed(2));
+  const coinCost = Math.floor(60 * Math.pow(2.15, idx));
+  const isDirectBuy = idx < 3; // 1~3티어는 코인만으로 즉시 구매 가능, 4티어부터는 오라 재료 조합
+  const reqIdx1 = Math.min(194, (idx - 3) * 10);
+  const reqIdx2 = Math.min(198, (idx - 3) * 10 + 4);
   return {
     id: 'g_' + idx,
+    tier: idx + 1,
     name: name,
     desc: `기본 행운 +${luckBonus.toLocaleString()}배 영구 증가`,
     color: PALETTE[(idx * 2) % PALETTE.length],
     luckBonus: luckBonus,
     coinCost: coinCost,
-    req: { ['aura_' + reqIdx1]: 2, ['aura_' + reqIdx2]: 1 }
+    isDirectBuy: isDirectBuy,
+    req: isDirectBuy ? {} : { ['aura_' + reqIdx1]: 2, ['aura_' + reqIdx2]: 1 }
   };
 });
 
 const WEATHERS = [
-  { id: 'clear', name: '☀️ 맑음 (Clear)', desc: '기본 확률 적용 중', mult: 1.0, sky: 0x0b1021, fog: 0x0b1021 },
-  { id: 'aurora', name: '🌌 오로라 (Aurora)', desc: '전체 행운 +1.6배 상승!', mult: 1.6, sky: 0x072420, fog: 0x072420 },
-  { id: 'starfall', name: '🌠 유성우 (Starfall)', desc: '전체 행운 +2.2배 & 별 조각 2배!', mult: 2.2, sky: 0x160c36, fog: 0x160c36 },
-  { id: 'eclipse', name: '🌑 개기일식 (Eclipse)', desc: '전체 행운 +3.5배 폭증!', mult: 3.5, sky: 0x26080c, fog: 0x26080c }
+  { id: 'clear', name: '☀️ 맑음 (Clear)', desc: '기본 확률 적용 중', mult: 1.0, sky: 0x0e152b, fog: 0x0e152b },
+  { id: 'aurora', name: '🌌 오로라 (Aurora)', desc: '전체 행운 +1.6배 상승!', mult: 1.6, sky: 0x082924, fog: 0x082924 },
+  { id: 'starfall', name: '🌠 유성우 (Starfall)', desc: '전체 행운 +2.2배 & 별 조각 2배!', mult: 2.2, sky: 0x180d3d, fog: 0x180d3d },
+  { id: 'eclipse', name: '🌑 개기일식 (Eclipse)', desc: '전체 행운 +3.5배 폭증!', mult: 3.5, sky: 0x2b080d, fog: 0x2b080d }
 ];
 
 const QUESTS = [
@@ -492,10 +519,10 @@ const QUESTS = [
 ];
 
 /* =========================================
-   3. 플레이어 상태 & 저장 시스템
+   3. 플레이어 상태 및 세이브 시스템
    ========================================= */
 let state = {
-  coins: 120,
+  coins: 150,
   rolls: 0,
   starsCollected: 0,
   equippedAura: 'aura_0',
@@ -509,9 +536,9 @@ let state = {
   autoDeleteBelow: 0
 };
 
-function saveGame() { localStorage.setItem('sol_3d_v3_save', JSON.stringify(state)); }
+function saveGame() { localStorage.setItem('astral_rng_3d_v4', JSON.stringify(state)); }
 function loadGame() {
-  const saved = localStorage.getItem('sol_3d_v3_save');
+  const saved = localStorage.getItem('astral_rng_3d_v4');
   if (saved) { try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {} }
 }
 function exportSave() { prompt("세이브 코드를 복사해 보관하세요:", btoa(encodeURIComponent(JSON.stringify(state)))); }
@@ -527,18 +554,378 @@ function importSave() {
 function setAutoDelete(val) {
   state.autoDeleteBelow = Number(val);
   saveGame();
-  showToast(state.autoDeleteBelow > 0 ? `1/${state.autoDeleteBelow.toLocaleString()} 미만 오라 자동 판매 활성화!` : "자동 지우기 해제됨");
+  showToast(state.autoDeleteBelow > 0 ? `1/${state.autoDeleteBelow.toLocaleString()} 미만 오라 자동 판매 활성화!` : "자동 판매 해제됨");
 }
 
 /* =========================================
-   4. 오라별 고유 전용 컷신 렌더러 (7가지 테마 시네마틱)
+   4. 혼자 앞으로 가는 버그 원천 차단 (입력 관리자)
    ========================================= */
+const keys = {};
+function clearAllKeys() {
+  for (const k in keys) keys[k] = false;
+}
+
+window.addEventListener('keydown', e => {
+  // 검색창에 글자 입력 중일 때는 캐릭터 이동 방지
+  if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === 'e' && nearbyNPC && !isAnyModalOpen()) openNPCDialog(nearbyNPC);
+});
+window.addEventListener('keyup', e => {
+  keys[e.key.toLowerCase()] = false;
+});
+// 창 포커스를 잃거나 마우스 클릭/모달 오픈 시 잔류 키 입력 강제 초기화!
+window.addEventListener('blur', clearAllKeys);
+document.addEventListener('visibilitychange', clearAllKeys);
+
+function isAnyModalOpen() {
+  return document.querySelectorAll('.modal.open, #npc-dialog.open').length > 0;
+}
+
+/* =========================================
+   5. 고퀄리티 3D 판타지 맵 구축 (신전 광장, 분수, 가로등, 원소 성소)
+   ========================================= */
+const container = document.getElementById('game-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0e152b);
+scene.fog = new THREE.FogExp2(0x0e152b, 0.0038);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const dirLight = new THREE.DirectionalLight(0xffeaa7, 0.85);
+dirLight.position.set(80, 140, 80);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 2048;
+dirLight.shadow.mapSize.height = 2048;
+scene.add(dirLight);
+
+const playerLight = new THREE.PointLight(0xb2bec3, 2.5, 32);
+scene.add(playerLight);
+
+// 1. 에메랄드 초원 바닥 + 대리석 중앙 광장 도로
+const MAP_LIMIT = 210;
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(440, 440),
+  new THREE.MeshStandardMaterial({ color: 0x132a24, roughness: 0.9 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// 십자형 대리석 순례길 (중앙에서 4대 성소로 이어지는 길)
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x262d42, roughness: 0.6, metalness: 0.2 });
+const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(14, 320), roadMat);
+roadNS.rotation.x = -Math.PI / 2; roadNS.position.y = 0.03; roadNS.receiveShadow = true;
+scene.add(roadNS);
+
+const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(320, 14), roadMat);
+roadEW.rotation.x = -Math.PI / 2; roadEW.position.y = 0.03; roadEW.receiveShadow = true;
+scene.add(roadEW);
+
+// 2. 중앙 소환 신전 (계단식 피라미드 + 아치형 기둥 + 마법 분수)
+const templeGroup = new THREE.Group();
+const step1 = new THREE.Mesh(new THREE.CylinderGeometry(24, 26, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0x2d344b }));
+step1.position.y = 0.3; step1.receiveShadow = true; templeGroup.add(step1);
+
+const step2 = new THREE.Mesh(new THREE.CylinderGeometry(18, 20, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0x3b4463 }));
+step2.position.y = 0.9; step2.receiveShadow = true; templeGroup.add(step2);
+
+// 신전 외곽 8개 대리석 기둥 & 상단 빛나는 오브
+for (let i = 0; i < 8; i++) {
+  const ang = (i / 8) * Math.PI * 2;
+  const px = Math.cos(ang) * 21, pz = Math.sin(ang) * 21;
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 11, 16), new THREE.MeshStandardMaterial({ color: 0xdadfe8 }));
+  col.position.set(px, 5.8, pz); col.castShadow = true; templeGroup.add(col);
+
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 16), new THREE.MeshBasicMaterial({ color: 0xa29bfe }));
+  orb.position.set(px, 12.2, pz); templeGroup.add(orb);
+}
+scene.add(templeGroup);
+
+// 3. 4대 원소 성소 랜드마크 (북, 남, 동, 서)
+const LANDMARKS = [
+  { name: '중앙 소환 신전', x: 0, z: 0, color: 0x6c5ce7 },
+  { name: '별빛 관측 성소', x: 0, z: -135, color: 0xfdcb6e },
+  { name: '만년설 빙하 제단', x: 135, z: 0, color: 0x81ecec },
+  { name: '용암 심연의 균열', x: -135, z: 0, color: 0xff7675 },
+  { name: '공허의 차원문', x: 0, z: 135, color: 0xa29bfe }
+];
+
+LANDMARKS.slice(1).forEach(lm => {
+  const grp = new THREE.Group();
+  grp.position.set(lm.x, 0, lm.z);
+  const altar = new THREE.Mesh(new THREE.CylinderGeometry(14, 16, 1.2, 24), new THREE.MeshStandardMaterial({ color: 0x1e2538 }));
+  altar.position.y = 0.6; grp.add(altar);
+
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const obelisk = new THREE.Mesh(new THREE.ConeGeometry(1.6, 14, 4), new THREE.MeshStandardMaterial({ color: 0x2f3852 }));
+    obelisk.position.set(Math.cos(a) * 10, 7, Math.sin(a) * 10);
+    grp.add(obelisk);
+  }
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(3.2), new THREE.MeshBasicMaterial({ color: lm.color }));
+  core.position.y = 9; grp.add(core);
+  scene.add(grp);
+});
+
+// 4. 다층 침엽수 나무, 꽃덤불, 가로등 배치 (200개)
+for (let i = 0; i < 200; i++) {
+  const rx = (Math.random() - 0.5) * 400;
+  const rz = (Math.random() - 0.5) * 400;
+  // 중앙 신전 및 십자 도로 위에는 생성 방지
+  if (Math.hypot(rx, rz) < 30 || Math.abs(rx) < 10 || Math.abs(rz) < 10) continue;
+
+  const tree = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.7, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 }));
+  trunk.position.y = 1.6; trunk.castShadow = true; tree.add(trunk);
+
+  const leafMat = new THREE.MeshStandardMaterial({ color: Math.random() < 0.5 ? 0x10ac84 : 0x1dd1a1 });
+  const tier1 = new THREE.Mesh(new THREE.ConeGeometry(3.0, 4.5, 8), leafMat);
+  tier1.position.y = 4.8; tier1.castShadow = true; tree.add(tier1);
+
+  const tier2 = new THREE.Mesh(new THREE.ConeGeometry(2.1, 3.8, 8), leafMat);
+  tier2.position.y = 7.3; tier2.castShadow = true; tree.add(tier2);
+
+  tree.position.set(rx, 0, rz);
+  scene.add(tree);
+}
+
+/* =========================================
+   6. 로봇 탈피! '아스트랄 소환사' 3D 캐릭터 모델 & 3D NPC
+   ========================================= */
+function buildStylizedCharacter(robeColor, trimColor, hasCrown = false) {
+  const root = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xffeaa7, roughness: 0.5 });
+  const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.4, metalness: 0.2 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, emissive: trimColor, emissiveIntensity: 0.35 });
+  const bootMat = new THREE.MeshStandardMaterial({ color: 0x1e272e });
+
+  // 1. 상체 튜닉 & 황금 벨트
+  const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.62, 1.45, 16), robeMat);
+  chest.position.y = 2.15; chest.castShadow = true; root.add(chest);
+
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.22, 16), trimMat);
+  belt.position.y = 1.5; root.add(belt);
+
+  // 2. 어깨 견갑 (Pauldrons)
+  const shoulderGeo = new THREE.SphereGeometry(0.36, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+  const leftShoulder = new THREE.Mesh(shoulderGeo, trimMat);
+  leftShoulder.position.set(-0.68, 2.7, 0); root.add(leftShoulder);
+  const rightShoulder = new THREE.Mesh(shoulderGeo, trimMat);
+  rightShoulder.position.set(0.68, 2.7, 0); root.add(rightShoulder);
+
+  // 3. 펄럭이는 등 뒤 망토 (Cape)
+  const cape = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.85, 0.08), robeMat);
+  cape.position.set(0, 1.9, -0.45);
+  cape.rotation.x = 0.18;
+  root.add(cape);
+
+  // 4. 둥근 얼굴 머리 + 빛나는 눈 + 마법사 후드/왕관
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 24), skinMat);
+  head.position.y = 3.35; head.castShadow = true; root.add(head);
+
+  const eyeGeo = new THREE.SphereGeometry(0.08, 12, 12);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: trimColor });
+  const leftEye = new THREE.Mesh(eyeGeo, eyeMat); leftEye.position.set(-0.18, 3.38, 0.46); root.add(leftEye);
+  const rightEye = new THREE.Mesh(eyeGeo, eyeMat); rightEye.position.set(0.18, 3.38, 0.46); root.add(rightEye);
+
+  const hood = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.05, 20), robeMat);
+  hood.position.set(0, 3.85, -0.08); hood.rotation.x = -0.22; root.add(hood);
+
+  if (hasCrown) {
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 8, 24), trimMat);
+    halo.rotation.x = Math.PI / 2; halo.position.y = 4.15; root.add(halo);
+  }
+
+  // 5. 관절 팔 & 다리 그룹
+  const lArmGrp = new THREE.Group(); lArmGrp.position.set(-0.72, 2.65, 0);
+  const lArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 1.15, 12), robeMat);
+  lArmMesh.position.y = -0.5; lArmGrp.add(lArmMesh);
+  const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), skinMat);
+  lHand.position.y = -1.1; lArmGrp.add(lHand);
+  root.add(lArmGrp);
+
+  const rArmGrp = new THREE.Group(); rArmGrp.position.set(0.72, 2.65, 0);
+  const rArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 1.15, 12), robeMat);
+  rArmMesh.position.y = -0.5; rArmGrp.add(rArmMesh);
+  const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), skinMat);
+  rHand.position.y = -1.1; rArmGrp.add(rHand);
+  root.add(rArmGrp);
+
+  const lLegGrp = new THREE.Group(); lLegGrp.position.set(-0.26, 1.4, 0);
+  const lLegMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 1.35, 12), bootMat);
+  lLegMesh.position.y = -0.65; lLegGrp.add(lLegMesh);
+  root.add(lLegGrp);
+
+  const rLegGrp = new THREE.Group(); rLegGrp.position.set(0.26, 1.4, 0);
+  const rLegMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 1.35, 12), bootMat);
+  rLegMesh.position.y = -0.65; rLegGrp.add(rLegMesh);
+  root.add(rLegGrp);
+
+  return { root, lArmGrp, rArmGrp, lLegGrp, rLegGrp, cape, trimMat, eyeMat };
+}
+
+// 플레이어 캐릭터 생성 (중앙 신전 앞 y=1.2 단상 위에서 시작)
+const playerModel = buildStylizedCharacter(0x2c3454, 0x00cec9, false);
+const character = playerModel.root;
+character.position.set(0, 1.2, 6);
+scene.add(character);
+
+// 오른손 장착 3D 건틀릿(장갑) 이펙트 메쉬
+const gauntletMesh = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.36, 1),
+  new THREE.MeshStandardMaterial({ color: 0xfdcb6e, emissive: 0xfdcb6e, emissiveIntensity: 0.85, wireframe: false })
+);
+gauntletMesh.position.y = -1.12;
+gauntletMesh.visible = false;
+playerModel.rArmGrp.add(gauntletMesh);
+
+function updateGauntletVisual() {
+  if (state.equippedGear) {
+    const g = GAUNTLETS.find(item => item.id === state.equippedGear);
+    gauntletMesh.visible = true;
+    gauntletMesh.material.color.set(g.color);
+    gauntletMesh.material.emissive.set(g.color);
+  } else {
+    gauntletMesh.visible = false;
+  }
+}
+
+// NPC 3명 배치
+const NPCS = [
+  {
+    id: 'shop', name: '🧪 연금술사 루나 (물약 상점)', x: -11, z: -7, color: 0xa29bfe,
+    greeting: "어서 오세요! 더 희귀한 오라의 고유 컷신을 보기 위한 신비한 행운 물약들이 준비되어 있답니다.",
+    actionLabel: "물약 상점 열기", modalId: 'shop-modal'
+  },
+  {
+    id: 'craft', name: '🧤 대장장이 불칸 (장갑 20종 공방)', x: 11, z: -7, color: 0xff7675,
+    greeting: "하하! 코인으로 바로 살 수 있는 입문 장갑부터 전설의 건틀릿까지 20종이 준비되어 있지!",
+    actionLabel: "장갑 제작소 열기", modalId: 'craft-modal'
+  },
+  {
+    id: 'quest', name: '📜 현자 솔론 (퀘스트)', x: 0, z: -12, color: 0xffeaa7,
+    greeting: "이 광활한 우주 세계를 탐험하고 별 조각과 오라를 수집하게. 업적을 달성할 때마다 보상을 내리겠네.",
+    actionLabel: "퀘스트 확인하기", modalId: 'quest-modal'
+  }
+];
+
+NPCS.forEach(npc => {
+  const npcObj = buildStylizedCharacter(0x1b2038, npc.color, true);
+  npcObj.root.position.set(npc.x, 1.2, npc.z);
+  npcObj.root.lookAt(0, 1.2, 6);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.6, 2.0, 32),
+    new THREE.MeshBasicMaterial({ color: npc.color, side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08;
+  npcObj.root.add(ring);
+  scene.add(npcObj.root);
+  npc.mesh = npcObj.root;
+});
+
+/* =========================================
+   7. 고퀄리티 3D 오라 이펙트 & 고유 전용 컷신
+   ========================================= */
+const auraGroup = new THREE.Group();
+character.add(auraGroup);
+let auraRings = [], auraGyroRings = [], auraOrbs = [], auraParticlesMesh = null, auraPillar = null;
+
+function buildHighQuality3DAura(aura) {
+  while (auraGroup.children.length > 0) auraGroup.remove(auraGroup.children[0]);
+  auraRings = []; auraGyroRings = []; auraOrbs = []; auraPillar = null;
+
+  const colorObj = new THREE.Color(aura.color);
+  playerLight.color.copy(colorObj);
+  playerLight.intensity = 2.0 + aura.rings * 0.5;
+  playerModel.eyeMat.color.copy(colorObj);
+  playerModel.trimMat.color.copy(colorObj);
+  playerModel.trimMat.emissive.copy(colorObj);
+
+  const addMat = (opacity) => new THREE.MeshBasicMaterial({
+    color: colorObj, side: THREE.DoubleSide, transparent: true,
+    opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+
+  for (let r = 0; r < aura.rings; r++) {
+    const radius = 1.9 + r * 0.78;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.12, radius, 6 + r * 2), addMat(0.85));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.12 + r * 0.05;
+    ring.userData = { speed: (r % 2 === 0 ? 1 : -1) * (0.025 + r * 0.008) };
+    auraGroup.add(ring);
+    auraRings.push(ring);
+  }
+
+  if (aura.rarity >= 500) {
+    for (let g = 0; g < Math.min(3, Math.floor(aura.rings / 2)); g++) {
+      const torus = new THREE.Mesh(new THREE.TorusGeometry(3.1 + g * 0.85, 0.06, 8, 48), addMat(0.75));
+      torus.position.y = 2.4;
+      torus.userData = { rx: 0.02 + g * 0.01, ry: 0.03 - g * 0.01 };
+      auraGroup.add(torus);
+      auraGyroRings.push(torus);
+    }
+  }
+
+  if (aura.hasPillar) {
+    auraPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.5, 45, 24, 1, true), addMat(0.28));
+    auraPillar.position.y = 22.5;
+    auraGroup.add(auraPillar);
+  }
+
+  if (aura.hasWings) {
+    for (let side of [-1, 1]) {
+      for (let w = 0; w < 3; w++) {
+        const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.8 - w * 0.6, 0.6), addMat(0.85));
+        wingBlade.position.set(side * (1.6 + w * 0.85), 2.8 + w * 0.4, -0.7);
+        wingBlade.rotation.z = side * (-0.35 - w * 0.22);
+        auraGroup.add(wingBlade);
+      }
+    }
+  }
+
+  for (let o = 0; o < aura.orbs; o++) {
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), addMat(0.95));
+    orb.userData = {
+      angle: (o / aura.orbs) * Math.PI * 2,
+      radius: 2.2 + (o % 3) * 0.85,
+      height: 1.4 + (o % 4) * 0.75,
+      speed: 0.035 + (o % 3) * 0.01
+    };
+    auraGroup.add(orb);
+    auraOrbs.push(orb);
+  }
+
+  const pCount = 120 + aura.rings * 45;
+  const pGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 8;
+    positions[i * 3 + 1] = Math.random() * 9;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  auraParticlesMesh = new THREE.Points(pGeo, new THREE.PointsMaterial({
+    color: colorObj, size: 0.32, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  auraGroup.add(auraParticlesMesh);
+}
+
+// 오라별 고유 전용 컷신
 const csOverlay = document.getElementById('cutscene-overlay');
 const csCanvas = document.getElementById('cutscene-canvas');
 const csCtx = csCanvas.getContext('2d');
-let csAnimId = null;
 
 function playUniqueCutscene(aura) {
+  clearAllKeys();
   return new Promise(resolve => {
     csCanvas.width = window.innerWidth;
     csCanvas.height = window.innerHeight;
@@ -559,29 +946,20 @@ function playUniqueCutscene(aura) {
 
     titleEl.classList.remove('reveal');
     rarEl.classList.remove('reveal');
-
     playCutsceneSound(aura.theme.type);
 
     const startTime = performance.now();
-    const duration = 2700; // 2.7초 시네마틱 연출
-
-    // 테마별 전용 파티클 초기화
-    const csParticles = Array.from({ length: 120 }, () => ({
+    const duration = 2600;
+    const csParticles = Array.from({ length: 110 }, () => ({
       angle: Math.random() * Math.PI * 2,
       dist: 40 + Math.random() * Math.max(csCanvas.width, csCanvas.height) * 0.6,
-      speed: 2 + Math.random() * 6,
-      size: 1.5 + Math.random() * 4,
-      x: Math.random() * csCanvas.width,
-      y: Math.random() * csCanvas.height
+      size: 1.5 + Math.random() * 4
     }));
 
-    function drawCutsceneFrame(now) {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      const cx = csCanvas.width / 2;
-      const cy = csCanvas.height / 2;
+    function drawFrame(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const cx = csCanvas.width / 2, cy = csCanvas.height / 2;
 
-      // 1. 테마별 고유 배경 채우기
       csCtx.fillStyle = aura.theme.bg;
       csCtx.globalAlpha = 0.35;
       csCtx.fillRect(0, 0, csCanvas.width, csCanvas.height);
@@ -592,76 +970,41 @@ function playUniqueCutscene(aura) {
       csCtx.strokeStyle = aura.color;
       csCtx.fillStyle = aura.color;
 
-      const themeType = aura.theme.type;
-
-      // 2. 테마별 고유 중앙 비주얼 연출
-      if (themeType === "DIVINE_SUN") {
-        // 태양/천사: 회전하는 12줄기 십자 광선(Starburst) + 성스러운 후광
-        const rays = 12;
-        for (let i = 0; i < rays; i++) {
-          const ang = (i / rays) * Math.PI * 2 + progress * 2.5;
+      const t = aura.theme.type;
+      if (t === "DIVINE_SUN") {
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2 + progress * 2.5;
           const len = (i % 2 === 0 ? 450 : 260) * Math.sin(progress * Math.PI);
-          csCtx.beginPath();
-          csCtx.moveTo(cx, cy);
+          csCtx.beginPath(); csCtx.moveTo(cx, cy);
           csCtx.lineTo(cx + Math.cos(ang - 0.05) * len, cy + Math.sin(ang - 0.05) * len);
           csCtx.lineTo(cx + Math.cos(ang + 0.05) * len, cy + Math.sin(ang + 0.05) * len);
-          csCtx.closePath();
-          csCtx.fill();
+          csCtx.closePath(); csCtx.fill();
         }
-        csCtx.lineWidth = 4;
-        csCtx.beginPath();
-        csCtx.arc(cx, cy, 90 + progress * 140, 0, Math.PI * 2);
-        csCtx.stroke();
-      } else if (themeType === "COSMIC_GALAXY") {
-        // 우주/은하: 나선형 소용돌이 별무리
+      } else if (t === "COSMIC_GALAXY") {
         csParticles.forEach(p => {
-          p.angle += 0.06;
-          p.dist *= 0.97;
-          const px = cx + Math.cos(p.angle) * p.dist;
-          const py = cy + Math.sin(p.angle) * p.dist * 0.65;
+          p.angle += 0.06; p.dist *= 0.97;
           csCtx.beginPath();
-          csCtx.arc(px, py, p.size, 0, Math.PI * 2);
+          csCtx.arc(cx + Math.cos(p.angle) * p.dist, cy + Math.sin(p.angle) * p.dist * 0.65, p.size, 0, Math.PI * 2);
           csCtx.fill();
         });
-      } else if (themeType === "VOID_ECLIPSE") {
-        // 심연/일식: 검은 코어 주위로 일렁이는 보라/붉은 코로나 링
-        const rad = 70 + Math.sin(progress * Math.PI) * 90;
+      } else if (t === "VOID_ECLIPSE") {
+        const rad = 75 + Math.sin(progress * Math.PI) * 85;
         const grad = csCtx.createRadialGradient(cx, cy, rad * 0.7, cx, cy, rad * 1.9);
-        grad.addColorStop(0, aura.color);
-        grad.addColorStop(1, 'transparent');
-        csCtx.fillStyle = grad;
-        csCtx.beginPath();
-        csCtx.arc(cx, cy, rad * 1.9, 0, Math.PI * 2);
-        csCtx.fill();
-
-        csCtx.globalCompositeOperation = 'source-over';
-        csCtx.fillStyle = '#000';
-        csCtx.beginPath();
-        csCtx.arc(cx, cy, rad * 0.85, 0, Math.PI * 2);
-        csCtx.fill();
-      } else if (themeType === "INFERNO_NOVA") {
-        // 화염/초신성: 중앙에서 사방으로 뻗어나가는 불꽃 충격파
+        grad.addColorStop(0, aura.color); grad.addColorStop(1, 'transparent');
+        csCtx.fillStyle = grad; csCtx.beginPath(); csCtx.arc(cx, cy, rad * 1.9, 0, Math.PI * 2); csCtx.fill();
+        csCtx.globalCompositeOperation = 'source-over'; csCtx.fillStyle = '#000';
+        csCtx.beginPath(); csCtx.arc(cx, cy, rad * 0.85, 0, Math.PI * 2); csCtx.fill();
+      } else if (t === "INFERNO_NOVA") {
         for (let r = 1; r <= 4; r++) {
           csCtx.lineWidth = 6 - r;
-          csCtx.beginPath();
-          csCtx.arc(cx, cy, ((progress * 600 + r * 110) % 600), 0, Math.PI * 2);
-          csCtx.stroke();
+          csCtx.beginPath(); csCtx.arc(cx, cy, ((progress * 600 + r * 110) % 600), 0, Math.PI * 2); csCtx.stroke();
         }
-        csParticles.forEach(p => {
-          const px = cx + Math.cos(p.angle) * (progress * p.dist * 1.5);
-          const py = cy + Math.sin(p.angle) * (progress * p.dist * 1.5);
-          csCtx.beginPath();
-          csCtx.arc(px, py, p.size * 1.4, 0, Math.PI * 2);
-          csCtx.fill();
-        });
-      } else if (themeType === "THUNDER_STORM") {
-        // 번개/폭풍: 지그재그 번개 줄기 5갈래
+      } else if (t === "THUNDER_STORM") {
         csCtx.lineWidth = 3;
         for (let b = 0; b < 5; b++) {
           let bx = cx, by = cy;
           const baseAng = (b / 5) * Math.PI * 2 + progress * 4;
-          csCtx.beginPath();
-          csCtx.moveTo(bx, by);
+          csCtx.beginPath(); csCtx.moveTo(bx, by);
           for (let step = 0; step < 8; step++) {
             bx += Math.cos(baseAng) * 55 + (Math.random() - 0.5) * 60;
             by += Math.sin(baseAng) * 55 + (Math.random() - 0.5) * 60;
@@ -669,373 +1012,74 @@ function playUniqueCutscene(aura) {
           }
           csCtx.stroke();
         }
-      } else if (themeType === "FROST_CRYSTAL") {
-        // 빙하/결정: 회전하는 눈꽃 육각 기하학 도형
-        csCtx.lineWidth = 3;
-        for (let layer = 1; layer <= 3; layer++) {
-          csCtx.save();
-          csCtx.translate(cx, cy);
-          csCtx.rotate(progress * (layer % 2 === 0 ? 3 : -3));
-          const size = layer * 85 * Math.sin(progress * Math.PI);
-          csCtx.beginPath();
-          for (let s = 0; s <= 6; s++) {
-            const a = (s / 6) * Math.PI * 2;
-            const x = Math.cos(a) * size, y = Math.sin(a) * size;
-            if (s === 0) csCtx.moveTo(x, y); else csCtx.lineTo(x, y);
-          }
-          csCtx.stroke();
-          csCtx.restore();
-        }
       } else {
-        // 시간/매트릭스: 회전하는 톱니바퀴 링과 수직 디지털 라인
         csCtx.lineWidth = 3;
         for (let r = 1; r <= 3; r++) {
-          csCtx.beginPath();
-          csCtx.arc(cx, cy, r * 95, progress * r * 2, progress * r * 2 + Math.PI * 1.4);
-          csCtx.stroke();
+          csCtx.beginPath(); csCtx.arc(cx, cy, r * 95, progress * r * 2, progress * r * 2 + Math.PI * 1.4); csCtx.stroke();
         }
       }
 
-      // 1.1초 시점에 오라 이름과 확률 타이포그래피 폭발 등장!
-      if (progress >= 0.4) {
-        titleEl.classList.add('reveal');
-        rarEl.classList.add('reveal');
-      }
-
-      // 2.2초 이후 화면 화이트 플래시 페이드 아웃
+      if (progress >= 0.38) { titleEl.classList.add('reveal'); rarEl.classList.add('reveal'); }
       if (progress > 0.82) {
-        const flashAlpha = (progress - 0.82) / 0.18;
         csCtx.globalCompositeOperation = 'source-over';
-        csCtx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+        csCtx.fillStyle = `rgba(255, 255, 255, ${(progress - 0.82) / 0.18})`;
         csCtx.fillRect(0, 0, csCanvas.width, csCanvas.height);
       }
-
       csCtx.restore();
 
-      if (progress < 1) {
-        csAnimId = requestAnimationFrame(drawCutsceneFrame);
-      } else {
-        cancelAnimationFrame(csAnimId);
+      if (progress < 1) requestAnimationFrame(drawFrame);
+      else {
         csOverlay.classList.remove('shake');
         csOverlay.style.display = 'none';
         resolve();
       }
     }
-
-    csAnimId = requestAnimationFrame(drawCutsceneFrame);
+    requestAnimationFrame(drawFrame);
   });
 }
 
 /* =========================================
-   5. Three.js 3D 오픈월드 & NPC 구축
-   ========================================= */
-const container = document.getElementById('game-container');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b1021);
-scene.fog = new THREE.FogExp2(0x0b1021, 0.0042);
-
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-container.appendChild(renderer.domElement);
-
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const dirLight = new THREE.DirectionalLight(0xdfe6e9, 0.9);
-dirLight.position.set(60, 120, 60);
-dirLight.castShadow = true;
-scene.add(dirLight);
-
-const playerLight = new THREE.PointLight(0xb2bec3, 2.5, 30);
-scene.add(playerLight);
-
-const MAP_LIMIT = 195;
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(400, 400, 40, 40),
-  new THREE.MeshStandardMaterial({ color: 0x111524, roughness: 0.85 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-const gridHelper = new THREE.GridHelper(400, 80, 0x6c5ce7, 0x1b2036);
-gridHelper.position.y = 0.05;
-scene.add(gridHelper);
-
-const LANDMARKS = [
-  { name: '중앙 소환 신전', x: 0, z: 0, color: 0x6c5ce7 },
-  { name: '별빛 관측소', x: -110, z: -110, color: 0xfdcb6e },
-  { name: '빙하 제단', x: 110, z: -110, color: 0x81ecec },
-  { name: '용암 균열', x: -110, z: 110, color: 0xff7675 },
-  { name: '공허의 끝', x: 110, z: 110, color: 0xa29bfe }
-];
-
-LANDMARKS.forEach(lm => {
-  const group = new THREE.Group();
-  group.position.set(lm.x, 0, lm.z);
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(14, 16, 1, 24),
-    new THREE.MeshStandardMaterial({ color: 0x1e272e, metalness: 0.5 })
-  );
-  base.position.y = 0.5;
-  group.add(base);
-
-  for (let i = 0; i < 6; i++) {
-    const ang = (i / 6) * Math.PI * 2;
-    const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12, 1.8), new THREE.MeshStandardMaterial({ color: 0x2f3640 }));
-    pillar.position.set(Math.cos(ang) * 11, 6, Math.sin(ang) * 11);
-    group.add(pillar);
-  }
-  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(2.5), new THREE.MeshBasicMaterial({ color: lm.color }));
-  crystal.position.y = 8.5;
-  group.add(crystal);
-  scene.add(group);
-});
-
-const NPCS = [
-  {
-    id: 'shop', name: '🧪 연금술사 루나 (물약 상점)', x: -10, z: -8, color: 0xa29bfe,
-    greeting: "어서 오세요, 여행자님! 더 희귀한 오라의 고유 컷신을 보기 위한 신비한 행운 물약들이 준비되어 있답니다.",
-    actionLabel: "물약 상점 열기", modalId: 'shop-modal'
-  },
-  {
-    id: 'craft', name: '🧤 대장장이 불칸 (장갑 20종 제작)', x: 10, z: -8, color: 0xff7675,
-    greeting: "하하! 모은 오라와 코인을 가져오면 20종의 강력한 행운 건틀릿을 벼려주지!",
-    actionLabel: "장갑 제작소 열기", modalId: 'craft-modal'
-  },
-  {
-    id: 'quest', name: '📜 현자 솔론 (퀘스트)', x: 0, z: -13, color: 0xffeaa7,
-    greeting: "이 광활한 우주 세계를 탐험하고 별 조각과 오라를 수집하게. 업적을 달성할 때마다 막대한 보상을 내리겠네.",
-    actionLabel: "퀘스트 확인하기", modalId: 'quest-modal'
-  }
-];
-
-function createHumanoidMesh(bodyColor, visorColor) {
-  const grp = new THREE.Group();
-  const skin = new THREE.MeshStandardMaterial({ color: 0xffeaa7 });
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.5, 0.65), new THREE.MeshStandardMaterial({ color: bodyColor }));
-  torso.position.y = 2.1; grp.add(torso);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), skin);
-  head.position.y = 3.45; grp.add(head);
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.25, 0.15), new THREE.MeshBasicMaterial({ color: visorColor }));
-  visor.position.set(0, 3.5, 0.5); grp.add(visor);
-  return grp;
-}
-
-NPCS.forEach(npc => {
-  const mesh = createHumanoidMesh(npc.color, 0xffffff);
-  mesh.position.set(npc.x, 0, npc.z);
-  mesh.lookAt(0, 0, 5);
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(1.5, 1.8, 24),
-    new THREE.MeshBasicMaterial({ color: npc.color, side: THREE.DoubleSide })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.1;
-  mesh.add(ring);
-  scene.add(mesh);
-  npc.mesh = mesh;
-});
-
-for (let i = 0; i < 160; i++) {
-  const rx = (Math.random() - 0.5) * 380;
-  const rz = (Math.random() - 0.5) * 380;
-  if (Math.hypot(rx, rz) < 25) continue;
-  const h = 3 + Math.random() * 7;
-  const mesh = new THREE.Mesh(
-    new THREE.ConeGeometry(1.4, h, 5),
-    new THREE.MeshStandardMaterial({ color: Math.random() < 0.4 ? 0x4834d4 : 0x10ac84 })
-  );
-  mesh.position.set(rx, h / 2, rz);
-  scene.add(mesh);
-}
-
-/* =========================================
-   6. 플레이어 3D 캐릭터 & 고퀄리티 3D 오라 이펙트
-   ========================================= */
-const character = new THREE.Group();
-scene.add(character);
-
-const skinMat = new THREE.MeshStandardMaterial({ color: 0xffeaa7 });
-const shirtMat = new THREE.MeshStandardMaterial({ color: 0x2d3436 });
-const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e272e });
-const visorMat = new THREE.MeshBasicMaterial({ color: 0x00cec9 });
-
-const torso = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.5, 0.65), shirtMat);
-torso.position.y = 2.1; character.add(torso);
-const head = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), skinMat);
-head.position.y = 3.45; character.add(head);
-const visor = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.25, 0.15), visorMat);
-visor.position.set(0, 3.5, 0.5); character.add(visor);
-
-const leftArmGroup = new THREE.Group(); leftArmGroup.position.set(-0.85, 2.75, 0);
-const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.3, 0.42), skinMat); leftArm.position.y = -0.55;
-leftArmGroup.add(leftArm); character.add(leftArmGroup);
-
-const rightArmGroup = new THREE.Group(); rightArmGroup.position.set(0.85, 2.75, 0);
-const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.3, 0.42), skinMat); rightArm.position.y = -0.55;
-rightArmGroup.add(rightArm);
-
-const gauntletMesh = new THREE.Mesh(
-  new THREE.BoxGeometry(0.66, 0.7, 0.66),
-  new THREE.MeshStandardMaterial({ color: 0xfdcb6e, emissive: 0xfdcb6e, emissiveIntensity: 0.7 })
-);
-gauntletMesh.position.y = -1.05; gauntletMesh.visible = false;
-rightArmGroup.add(gauntletMesh); character.add(rightArmGroup);
-
-const leftLegGroup = new THREE.Group(); leftLegGroup.position.set(-0.32, 1.35, 0);
-const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.48), pantsMat); leftLeg.position.y = -0.67;
-leftLegGroup.add(leftLeg); character.add(leftLegGroup);
-
-const rightLegGroup = new THREE.Group(); rightLegGroup.position.set(0.32, 1.35, 0);
-const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.48), pantsMat); rightLeg.position.y = -0.67;
-rightLegGroup.add(rightLeg); character.add(rightLegGroup);
-
-function updateGauntletVisual() {
-  if (state.equippedGear) {
-    const g = GAUNTLETS.find(item => item.id === state.equippedGear);
-    gauntletMesh.visible = true;
-    gauntletMesh.material.color.set(g.color);
-    gauntletMesh.material.emissive.set(g.color);
-  } else {
-    gauntletMesh.visible = false;
-  }
-}
-
-const auraGroup = new THREE.Group();
-character.add(auraGroup);
-let auraRings = [], auraGyroRings = [], auraOrbs = [], auraParticlesMesh = null, auraPillar = null;
-
-function buildHighQuality3DAura(aura) {
-  while (auraGroup.children.length > 0) auraGroup.remove(auraGroup.children[0]);
-  auraRings = []; auraGyroRings = []; auraOrbs = []; auraPillar = null;
-
-  const colorObj = new THREE.Color(aura.color);
-  playerLight.color.copy(colorObj);
-  playerLight.intensity = 2.0 + aura.rings * 0.5;
-  visorMat.color.copy(colorObj);
-
-  const addMat = (opacity) => new THREE.MeshBasicMaterial({
-    color: colorObj, side: THREE.DoubleSide, transparent: true,
-    opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false
-  });
-
-  for (let r = 0; r < aura.rings; r++) {
-    const radius = 2.0 + r * 0.8;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.12, radius, 6 + r * 2), addMat(0.85));
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.12 + r * 0.05;
-    ring.userData = { speed: (r % 2 === 0 ? 1 : -1) * (0.025 + r * 0.008) };
-    auraGroup.add(ring);
-    auraRings.push(ring);
-  }
-
-  if (aura.rarity >= 500) {
-    for (let g = 0; g < Math.min(3, Math.floor(aura.rings / 2)); g++) {
-      const torus = new THREE.Mesh(new THREE.TorusGeometry(3.2 + g * 0.9, 0.06, 8, 48), addMat(0.75));
-      torus.position.y = 2.4;
-      torus.userData = { rx: 0.02 + g * 0.01, ry: 0.03 - g * 0.01 };
-      auraGroup.add(torus);
-      auraGyroRings.push(torus);
-    }
-  }
-
-  if (aura.hasPillar) {
-    const pillarGeo = new THREE.CylinderGeometry(1.6, 2.6, 45, 24, 1, true);
-    auraPillar = new THREE.Mesh(pillarGeo, addMat(0.28));
-    auraPillar.position.y = 22.5;
-    auraGroup.add(auraPillar);
-  }
-
-  if (aura.hasWings) {
-    for (let side of [-1, 1]) {
-      for (let w = 0; w < 3; w++) {
-        const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.8 - w * 0.6, 0.6), addMat(0.85));
-        wingBlade.position.set(side * (1.6 + w * 0.85), 2.8 + w * 0.4, -0.7);
-        wingBlade.rotation.z = side * (-0.35 - w * 0.22);
-        auraGroup.add(wingBlade);
-      }
-    }
-  }
-
-  for (let o = 0; o < aura.orbs; o++) {
-    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), addMat(0.95));
-    orb.userData = {
-      angle: (o / aura.orbs) * Math.PI * 2,
-      radius: 2.3 + (o % 3) * 0.9,
-      height: 1.4 + (o % 4) * 0.75,
-      speed: 0.035 + (o % 3) * 0.01
-    };
-    auraGroup.add(orb);
-    auraOrbs.push(orb);
-  }
-
-  const pCount = 120 + aura.rings * 50;
-  const pGeo = new THREE.BufferGeometry();
-  const positions = new Float32Array(pCount * 3);
-  for (let i = 0; i < pCount; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 8;
-    positions[i * 3 + 1] = Math.random() * 9;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
-  }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const pMat = new THREE.PointsMaterial({
-    color: colorObj, size: 0.32, transparent: true, opacity: 0.9,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  });
-  auraParticlesMesh = new THREE.Points(pGeo, pMat);
-  auraGroup.add(auraParticlesMesh);
-}
-
-/* =========================================
-   7. 필드 별 조각 & 입력/뽑기/오디오 시스템
+   8. 필드 별 조각, 뽑기 엔진, 오디오
    ========================================= */
 let fieldStars = [];
 function spawn3DStar() {
-  if (fieldStars.length >= 25) return;
+  if (fieldStars.length >= 28) return;
   const isPot = Math.random() < 0.22;
   const mesh = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.95),
     new THREE.MeshBasicMaterial({ color: isPot ? 0xa29bfe : 0xffeaa7 })
   );
-  mesh.position.set((Math.random() - 0.5) * 360, 1.5, (Math.random() - 0.5) * 360);
+  mesh.position.set((Math.random() - 0.5) * 380, 1.6, (Math.random() - 0.5) * 380);
   mesh.userData = { isPotion: isPot };
   scene.add(mesh);
   fieldStars.push(mesh);
 }
-for (let i = 0; i < 18; i++) spawn3DStar();
+for (let i = 0; i < 20; i++) spawn3DStar();
 setInterval(spawn3DStar, 4000);
 
 let nearbyNPC = null;
 function openNPCDialog(npc) {
+  clearAllKeys();
   document.getElementById('dialog-npc-name').textContent = npc.name;
   document.getElementById('dialog-npc-text').textContent = npc.greeting;
   document.getElementById('dialog-npc-choices').innerHTML = `
-    <button class="btn" style="background:#6c5ce7;" onclick="closeNPCDialog(); openModal('${npc.modalId}')">${npc.actionLabel}</button>
+    <button class="btn btn-primary" onclick="closeNPCDialog(); openModal('${npc.modalId}')">${npc.actionLabel}</button>
     <button class="btn" onclick="closeNPCDialog()">대화 종료</button>
   `;
   document.getElementById('npc-dialog').classList.add('open');
 }
 function closeNPCDialog() { document.getElementById('npc-dialog').classList.remove('open'); }
 
-const keys = {};
-window.addEventListener('keydown', e => {
-  const k = e.key.toLowerCase();
-  keys[k] = true;
-  if (k === 'e' && nearbyNPC) openNPCDialog(nearbyNPC);
-});
-window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-
-let camYaw = 0, camPitch = 0.45, camDist = 14, isDragging = false, prevMouse = { x: 0, y: 0 };
+let camYaw = 0, camPitch = 0.42, camDist = 14, isDragging = false, prevMouse = { x: 0, y: 0 };
 renderer.domElement.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
 window.addEventListener('mouseup', () => { isDragging = false; });
 window.addEventListener('mousemove', e => {
   if (!isDragging) return;
   camYaw -= (e.clientX - prevMouse.x) * 0.007;
-  camPitch = Math.max(0.15, Math.min(1.3, camPitch + (e.clientY - prevMouse.y) * 0.007));
+  camPitch = Math.max(0.15, Math.min(1.25, camPitch + (e.clientY - prevMouse.y) * 0.007));
   prevMouse = { x: e.clientX, y: e.clientY };
 });
-renderer.domElement.addEventListener('wheel', e => { camDist = Math.max(6, Math.min(35, camDist + e.deltaY * 0.01)); });
+renderer.domElement.addEventListener('wheel', e => { camDist = Math.max(6, Math.min(36, camDist + e.deltaY * 0.01)); });
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -1092,7 +1136,6 @@ async function handleRoll() {
   document.getElementById('roll-btn').disabled = true;
 
   const result = rollAura();
-  // 오라 고유 전용 컷신 실행!
   if (result.cutscene) await playUniqueCutscene(result);
 
   if (!state.discovered.includes(result.id)) state.discovered.push(result.id);
@@ -1158,33 +1201,35 @@ function playRollSound(rarity) {
 function playCutsceneSound(themeType) {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-  // 테마별 고유 사운드 주파수 및 파형
-  if (themeType === "DIVINE_SUN") {
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 2.4);
-  } else if (themeType === "VOID_ECLIPSE") {
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(110, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(38, audioCtx.currentTime + 2.5);
-  } else if (themeType === "THUNDER_STORM") {
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-    osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + 2.4);
-  } else {
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(65, audioCtx.currentTime);
-    osc.frequency.linearRampToValueAtTime(320, audioCtx.currentTime + 2.4);
-  }
-  gain.gain.setValueAtTime(0.26, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2.6);
+  osc.type = themeType === "DIVINE_SUN" ? 'sine' : 'triangle';
+  osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+  osc.frequency.linearRampToValueAtTime(360, audioCtx.currentTime + 2.3);
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2.5);
   osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(); osc.stop(audioCtx.currentTime + 2.6);
+  osc.start(); osc.stop(audioCtx.currentTime + 2.5);
 }
 
 /* =========================================
-   8. 인벤토리, 상점, 장갑 20종, 퀘스트 UI
+   9. 완벽 정리된 인벤토리 / 도감 / 장갑 제작소 / 상점 UI
    ========================================= */
+let currentInvFilter = 'ALL';
+let currentIndexFilter = 'ALL';
+
+function setInvFilter(filter, btn) {
+  currentInvFilter = filter;
+  document.querySelectorAll('#inv-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventory();
+}
+
+function setIndexFilter(filter, btn) {
+  currentIndexFilter = filter;
+  document.querySelectorAll('#index-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIndex();
+}
+
 function equipAura(id) {
   state.equippedAura = id;
   const aura = AURAS.find(a => a.id === id) || AURAS[0];
@@ -1194,6 +1239,7 @@ function equipAura(id) {
   document.getElementById('current-aura-rarity').textContent = `[${aura.tier}] 1 in ${aura.rarity.toLocaleString()}`;
   buildHighQuality3DAura(aura);
   updateUI();
+  if (document.getElementById('inv-modal').classList.contains('open')) renderInventory();
   saveGame();
 }
 
@@ -1202,6 +1248,7 @@ function sellAura(id) {
   const aura = AURAS.find(a => a.id === id);
   state.inventory[id]--;
   state.coins += aura.sell;
+  showToast(`${aura.name} 판매 완료! (+${aura.sell.toLocaleString()} 코인)`);
   updateUI(); renderInventory(); saveGame();
 }
 
@@ -1221,6 +1268,7 @@ function buyPotion(id) {
   if (state.coins < pot.cost) return alert('코인이 부족합니다!');
   state.coins -= pot.cost;
   state.potions[id] = (state.potions[id] || 0) + 1;
+  showToast(`🧪 ${pot.name} 구매 완료!`);
   updateUI(); renderShop(); saveGame();
 }
 
@@ -1233,12 +1281,13 @@ function usePotion(id) {
     haste: pot.haste || false, oneShot: pot.oneShot || false,
     expireAt: Date.now() + pot.duration * 1000
   });
+  showToast(`✨ ${pot.name} 효과가 발동되었습니다!`);
   updateUI(); renderInventory(); saveGame();
 }
 
-function craftGauntlet(id) {
+function acquireGauntlet(id) {
   const g = GAUNTLETS.find(item => item.id === id);
-  if (state.coins < g.coinCost) return alert('코인이 부족합니다!');
+  if (state.coins < g.coinCost) return alert(`코인이 부족합니다! (필요: ${g.coinCost.toLocaleString()} 코인)`);
   for (const [auraId, reqCnt] of Object.entries(g.req)) {
     if ((state.inventory[auraId] || 0) < reqCnt) return alert('필요한 오라 재료가 부족합니다!');
   }
@@ -1247,7 +1296,7 @@ function craftGauntlet(id) {
   state.craftedGears.push(id);
   state.equippedGear = id;
   updateGauntletVisual();
-  showToast(`🧤 ${g.name} 제작 및 장착 완료!`);
+  showToast(`🧤 [${g.name}] 획득 및 자동 장착 완료!`);
   updateUI(); renderCraft(); saveGame();
 }
 
@@ -1284,6 +1333,7 @@ function updateUI() {
 }
 
 function openModal(id) {
+  clearAllKeys();
   closeModals();
   document.getElementById(id).classList.add('open');
   if (id === 'inv-modal') renderInventory();
@@ -1292,67 +1342,126 @@ function openModal(id) {
   if (id === 'quest-modal') renderQuests();
   if (id === 'index-modal') renderIndex();
 }
-function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+function closeModals() {
+  clearAllKeys();
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+}
 
 function renderInventory() {
   const container = document.getElementById('inv-list');
   const query = (document.getElementById('inv-search').value || "").toLowerCase();
   let html = '';
 
-  POTIONS.forEach(p => {
-    const cnt = state.potions[p.id] || 0;
-    if (cnt > 0 && p.name.toLowerCase().includes(query)) {
-      html += `<div class="card" style="border-color:#a29bfe; box-shadow: inset 0 0 15px rgba(162,155,254,0.15);">
-        <span class="card-badge" style="color:#a29bfe;">POTION x${cnt}</span>
-        <div><h4>🧪 ${p.name}</h4><p>${p.desc}</p></div>
-        <div class="card-actions"><button class="btn" style="background:#6c5ce7;" onclick="usePotion('${p.id}')">사용하기</button></div>
-      </div>`;
-    }
-  });
+  // 물약 표시
+  if (currentInvFilter === 'ALL' || currentInvFilter === 'POTION') {
+    POTIONS.forEach(p => {
+      const cnt = state.potions[p.id] || 0;
+      if (cnt > 0 && p.name.toLowerCase().includes(query)) {
+        html += `<div class="card" style="border-color:#a29bfe;">
+          <div>
+            <div class="card-top">
+              <span class="badge" style="color:#a29bfe;">POTION</span>
+              <span style="font-size:0.82rem; font-weight:900;">보유: ${cnt}개</span>
+            </div>
+            <h4>🧪 ${p.name}</h4>
+            <p class="card-info">${p.desc}</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="usePotion('${p.id}')">✨ 사용하기</button>
+          </div>
+        </div>`;
+      }
+    });
+  }
 
-  [...AURAS].reverse().forEach(a => {
-    const cnt = state.inventory[a.id] || 0;
-    if (cnt > 0 && a.name.toLowerCase().includes(query)) {
+  // 오라 표시 (희귀도 높은 순 정렬 + 등급 필터 적용)
+  if (currentInvFilter !== 'POTION') {
+    [...AURAS].reverse().forEach(a => {
+      const cnt = state.inventory[a.id] || 0;
+      if (cnt <= 0) return;
+      if (!a.name.toLowerCase().includes(query)) return;
+      if (currentInvFilter !== 'ALL') {
+        if (currentInvFilter === 'MYTHIC' && a.tier !== 'MYTHIC' && a.tier !== 'TRANSCENDENT') return;
+        else if (currentInvFilter !== 'MYTHIC' && a.tier !== currentInvFilter) return;
+      }
+
       const isEq = state.equippedAura === a.id;
-      html += `<div class="card" style="border-color:${a.color}; box-shadow: inset 0 0 18px ${a.color}22;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="card-badge" style="color:${a.color};">${a.tier}</span>
-          <span style="font-size:0.8rem; font-weight:bold;">보유: ${cnt}개</span>
+      html += `<div class="card" style="border-color:${a.color}; box-shadow: inset 0 0 16px ${a.color}20;">
+        <div>
+          <div class="card-top">
+            <span class="badge" style="color:${a.color};">#${a.index + 1} ${a.tier}</span>
+            <span style="font-size:0.82rem; font-weight:900;">보유: ${cnt}개</span>
+          </div>
+          <h4 style="color:${a.color}">${a.name}</h4>
+          <p class="card-info">확률: 1 in ${a.rarity.toLocaleString()}<br>판매 가치: <strong style="color:#ffeaa7;">${a.sell.toLocaleString()} 코인</strong></p>
         </div>
-        <div><h4 style="color:${a.color}">${a.name}</h4><p>1 in ${a.rarity.toLocaleString()} | 판매: ${a.sell.toLocaleString()} 코인</p></div>
         <div class="card-actions">
-          <button class="btn" style="background:${isEq ? '#00b894' : ''}" onclick="equipAura('${a.id}')">${isEq ? '장착중' : '장착'}</button>
-          <button class="btn" onclick="sellAura('${a.id}')">1개 판매</button>
+          <button class="btn ${isEq ? 'btn-success' : 'btn-primary'}" onclick="equipAura('${a.id}')">${isEq ? '✔ 장착중' : '장착하기'}</button>
+          <button class="btn btn-danger" onclick="sellAura('${a.id}')">💰 1개 판매</button>
         </div>
       </div>`;
-    }
-  });
-  container.innerHTML = html || '<p>조건에 맞는 아이템이 없습니다.</p>';
+    });
+  }
+  container.innerHTML = html || '<p style="color:#aaa; padding:20px;">해당 조건에 맞는 보유 아이템이 없습니다.</p>';
 }
 
 function renderShop() {
-  document.getElementById('shop-list').innerHTML = POTIONS.map(p => `
-    <div class="card">
-      <div><h4>🧪 ${p.name}</h4><p>${p.desc}</p><p style="color:#ffeaa7; margin-top:5px;">가격: ${p.cost.toLocaleString()} 코인</p></div>
-      <div class="card-actions"><button class="btn" onclick="buyPotion('${p.id}')">구매하기</button></div>
-    </div>`).join('');
+  document.getElementById('shop-list').innerHTML = POTIONS.map(p => {
+    const canBuy = state.coins >= p.cost;
+    return `<div class="card">
+      <div>
+        <div class="card-top"><span class="badge" style="color:#a29bfe;">POTION</span><span style="color:#ffeaa7; font-weight:900;">${p.cost.toLocaleString()} 코인</span></div>
+        <h4>🧪 ${p.name}</h4>
+        <p class="card-info">${p.desc}</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn ${canBuy ? 'btn-success' : ''}" ${!canBuy ? 'disabled' : ''} onclick="buyPotion('${p.id}')">
+          ${canBuy ? '🛒 구매하기' : '코인 부족'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function renderCraft() {
-  document.getElementById('craft-list').innerHTML = GAUNTLETS.map((g, idx) => {
+  document.getElementById('craft-list').innerHTML = GAUNTLETS.map(g => {
     const owned = state.craftedGears.includes(g.id);
     const isEq = state.equippedGear === g.id;
-    const reqText = Object.entries(g.req).map(([id, cnt]) => {
+
+    // 재료 충족 여부 체크
+    let hasAllReq = state.coins >= g.coinCost;
+    let reqLines = [`💰 코인: <span style="color:${state.coins >= g.coinCost ? '#55efc4' : '#ff7675'}">${state.coins.toLocaleString()} / ${g.coinCost.toLocaleString()}</span>`];
+
+    for (const [id, reqCnt] of Object.entries(g.req)) {
       const aura = AURAS.find(a => a.id === id);
-      return `${aura.name} (${state.inventory[id] || 0}/${cnt})`;
-    }).join(', ');
-    return `<div class="card" style="border-color:${isEq ? '#55efc4' : g.color}66;">
-      <span class="card-badge" style="color:${g.color};">TIER ${idx + 1}</span>
-      <div><h4 style="color:${g.color}">🧤 ${g.name}</h4><p>${g.desc}</p><p style="margin-top:6px; color:#74b9ff;">재료: ${reqText} + ${g.coinCost.toLocaleString()} 코인</p></div>
-      <div class="card-actions">
-        ${owned ? `<button class="btn" style="background:${isEq ? '#00b894' : ''}" onclick="toggleGauntlet('${g.id}')">${isEq ? '장착 해제' : '장착하기'}</button>`
-                : `<button class="btn" onclick="craftGauntlet('${g.id}')">제작하기</button>`}
+      const have = state.inventory[id] || 0;
+      if (have < reqCnt) hasAllReq = false;
+      reqLines.push(`✨ ${aura.name}: <span style="color:${have >= reqCnt ? '#55efc4' : '#ff7675'}">${have} / ${reqCnt}</span>`);
+    }
+
+    let actionBtn = '';
+    if (owned) {
+      actionBtn = `<button class="btn ${isEq ? 'btn-danger' : 'btn-success'}" onclick="toggleGauntlet('${g.id}')">
+        ${isEq ? '장착 해제하기' : '🧤 장착하기'}
+      </button>`;
+    } else {
+      const btnLabel = g.isDirectBuy ? '🛒 코인으로 구매하기' : '⚒️ 재료로 제작하기';
+      actionBtn = `<button class="btn ${hasAllReq ? 'btn-success' : 'btn-primary'}" ${!hasAllReq ? 'disabled' : ''} onclick="acquireGauntlet('${g.id}')">
+        ${hasAllReq ? btnLabel : '재료 / 코인 부족'}
+      </button>`;
+    }
+
+    return `<div class="card" style="border-color:${isEq ? '#55efc4' : g.color}88;">
+      <div>
+        <div class="card-top">
+          <span class="badge" style="color:${g.color};">TIER ${g.tier}</span>
+          <span style="font-size:0.78rem; color:${owned ? '#55efc4' : '#aaa'}; font-weight:bold;">${owned ? '보유중' : '미보유'}</span>
+        </div>
+        <h4 style="color:${g.color}">🧤 ${g.name}</h4>
+        <p class="card-info">${g.desc}</p>
+        <div class="req-box" style="margin-top:8px;">${reqLines.join('<br>')}</div>
       </div>
+      <div class="card-actions">${actionBtn}</div>
     </div>`;
   }).join('');
 }
@@ -1363,57 +1472,88 @@ function renderQuests() {
     let cur = q.type === 'rolls' ? state.rolls : (q.type === 'stars' ? state.starsCollected : state.discovered.length);
     const done = cur >= q.target;
     return `<div class="card">
-      <div><h4>📜 ${q.title}</h4><p>${q.desc} (${Math.min(cur, q.target)} / ${q.target})</p><p style="color:#ffeaa7; margin-top:4px;">보상: ${q.rewardCoins.toLocaleString()} 코인</p></div>
-      <div class="card-actions"><button class="btn" ${(!done || claimed) ? 'disabled' : ''} onclick="claimQuest('${q.id}')">${claimed ? '수령 완료' : (done ? '보상 받기' : '진행중')}</button></div>
+      <div>
+        <div class="card-top"><span class="badge" style="color:#ffeaa7;">QUEST</span><span style="color:#55efc4; font-weight:900;">+${q.rewardCoins.toLocaleString()} 코인</span></div>
+        <h4>📜 ${q.title}</h4>
+        <p class="card-info">${q.desc}<br>진행도: <strong>${Math.min(cur, q.target)} / ${q.target}</strong></p>
+      </div>
+      <div class="card-actions">
+        <button class="btn ${done && !claimed ? 'btn-success' : ''}" ${(!done || claimed) ? 'disabled' : ''} onclick="claimQuest('${q.id}')">
+          ${claimed ? '✔ 수령 완료' : (done ? '🎁 보상 수령하기' : '진행중')}
+        </button>
+      </div>
     </div>`;
   }).join('');
 }
 
 function renderIndex() {
-  document.getElementById('index-list').innerHTML = AURAS.map((a, i) => {
+  const container = document.getElementById('index-list');
+  const query = (document.getElementById('index-search').value || "").toLowerCase();
+  let html = '';
+
+  AURAS.forEach(a => {
     const found = state.discovered.includes(a.id);
-    return `<div class="card" style="opacity:${found ? 1 : 0.35}; border-color:${found ? a.color : '#333'}">
-      <span class="card-badge" style="color:${found ? a.color : '#666'}">#${i+1} ${a.tier}</span>
-      <h4 style="color:${found ? a.color : '#777'}">${found ? a.name : '???'}</h4>
-      <p>1 in ${a.rarity.toLocaleString()}</p>
+    if (currentIndexFilter === 'FOUND' && !found) return;
+    if (currentIndexFilter === 'MISSING' && found) return;
+    if (currentIndexFilter === 'MYTHIC' && a.tier !== 'MYTHIC' && a.tier !== 'TRANSCENDENT') return;
+    if (query && found && !a.name.toLowerCase().includes(query)) return;
+    if (query && !found) return;
+
+    html += `<div class="card" style="opacity:${found ? 1 : 0.42}; border-color:${found ? a.color : '#2c324a'};">
+      <div>
+        <div class="card-top">
+          <span class="badge" style="color:${found ? a.color : '#777'};">#${a.index + 1} ${a.tier}</span>
+          <span style="font-size:0.75rem; color:${found ? '#55efc4' : '#777'};">${found ? '발견됨' : '미발견'}</span>
+        </div>
+        <h4 style="color:${found ? a.color : '#777'}">${found ? a.name : '??? (미발견 오라)'}</h4>
+        <p class="card-info">등장 확률: 1 in ${a.rarity.toLocaleString()}<br>기본 판매가: ${a.sell.toLocaleString()} 코인</p>
+      </div>
     </div>`;
-  }).join('');
+  });
+  container.innerHTML = html || '<p style="color:#aaa; padding:20px;">조건에 맞는 도감 항목이 없습니다.</p>';
 }
 
 /* =========================================
-   9. 메인 3D 애니메이션 & 미니맵 루프
+   10. 3D 애니메이션 & 지형 높이 보정 루프
    ========================================= */
 const miniCanvas = document.getElementById('minimap');
 const miniCtx = miniCanvas.getContext('2d');
 const clock = new THREE.Clock();
 
+function getTerrainHeight(x, z) {
+  const dist = Math.hypot(x, z);
+  if (dist < 19) return 1.2; // 신전 2단 단상 위
+  if (dist < 25) return 0.6; // 신전 1단 계단 위
+  return 0.0;                // 일반 초원 및 도로
+}
+
 function renderMinimap() {
-  miniCtx.fillStyle = '#080a12';
-  miniCtx.fillRect(0, 0, 135, 135);
-  const scale = 135 / 400;
+  miniCtx.fillStyle = '#090d1a';
+  miniCtx.fillRect(0, 0, 140, 140);
+  const scale = 140 / 420;
 
   LANDMARKS.forEach(lm => {
-    miniCtx.fillStyle = 'rgba(162, 155, 254, 0.45)';
+    miniCtx.fillStyle = 'rgba(162, 155, 254, 0.5)';
     miniCtx.beginPath();
-    miniCtx.arc((lm.x + 200) * scale, (lm.z + 200) * scale, 4.5, 0, Math.PI * 2);
+    miniCtx.arc((lm.x + 210) * scale, (lm.z + 210) * scale, 5, 0, Math.PI * 2);
     miniCtx.fill();
   });
 
   NPCS.forEach(npc => {
     miniCtx.fillStyle = '#00cec9';
     miniCtx.beginPath();
-    miniCtx.arc((npc.x + 200) * scale, (npc.z + 200) * scale, 3.5, 0, Math.PI * 2);
+    miniCtx.arc((npc.x + 210) * scale, (npc.z + 210) * scale, 3.8, 0, Math.PI * 2);
     miniCtx.fill();
   });
 
   fieldStars.forEach(s => {
     miniCtx.fillStyle = '#ffeaa7';
-    miniCtx.fillRect((s.position.x + 200) * scale - 1.5, (s.position.z + 200) * scale - 1.5, 3, 3);
+    miniCtx.fillRect((s.position.x + 210) * scale - 1.5, (s.position.z + 210) * scale - 1.5, 3, 3);
   });
 
   miniCtx.fillStyle = '#ff7675';
   miniCtx.beginPath();
-  miniCtx.arc((character.position.x + 200) * scale, (character.position.z + 200) * scale, 3.5, 0, Math.PI * 2);
+  miniCtx.arc((character.position.x + 210) * scale, (character.position.z + 210) * scale, 4, 0, Math.PI * 2);
   miniCtx.fill();
 }
 
@@ -1422,29 +1562,42 @@ function animate() {
   const elapsed = clock.getElapsedTime();
 
   let forward = 0, right = 0;
-  if (keys['w'] || keys['arrowup']) forward += 1;
-  if (keys['s'] || keys['arrowdown']) forward -= 1;
-  if (keys['d'] || keys['arrowright']) right += 1;
-  if (keys['a'] || keys['arrowleft']) right -= 1;
+  if (!isAnyModalOpen()) {
+    if (keys['w'] || keys['arrowup']) forward += 1;
+    if (keys['s'] || keys['arrowdown']) forward -= 1;
+    if (keys['d'] || keys['arrowright']) right += 1;
+    if (keys['a'] || keys['arrowleft']) right -= 1;
+  }
 
   if (forward !== 0 || right !== 0) {
     const moveAngle = Math.atan2(right, forward) + camYaw;
-    const speed = 0.36;
+    const speed = 0.38;
     character.position.x = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, character.position.x + Math.sin(moveAngle) * speed));
     character.position.z = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, character.position.z + Math.cos(moveAngle) * speed));
     character.rotation.y = moveAngle;
 
     const swing = Math.sin(elapsed * 12) * 0.65;
-    leftLegGroup.rotation.x = swing; rightLegGroup.rotation.x = -swing;
-    leftArmGroup.rotation.x = -swing; rightArmGroup.rotation.x = swing;
+    playerModel.lLegGrp.rotation.x = swing;
+    playerModel.rLegGrp.rotation.x = -swing;
+    playerModel.lArmGrp.rotation.x = -swing;
+    playerModel.rArmGrp.rotation.x = swing;
+    playerModel.cape.rotation.x = 0.45 + Math.sin(elapsed * 14) * 0.1;
   } else {
-    leftLegGroup.rotation.x = 0; rightLegGroup.rotation.x = 0;
-    leftArmGroup.rotation.x = Math.sin(elapsed * 2.5) * 0.1;
-    rightArmGroup.rotation.x = -Math.sin(elapsed * 2.5) * 0.1;
+    playerModel.lLegGrp.rotation.x = 0;
+    playerModel.rLegGrp.rotation.x = 0;
+    playerModel.lArmGrp.rotation.x = Math.sin(elapsed * 2.5) * 0.08;
+    playerModel.rArmGrp.rotation.x = -Math.sin(elapsed * 2.5) * 0.08;
+    playerModel.cape.rotation.x = 0.18 + Math.sin(elapsed * 3) * 0.04;
   }
 
-  playerLight.position.set(character.position.x, character.position.y + 4, character.position.z);
+  // 지형 높이에 맞춰 캐릭터 Y좌표 부드럽게 보정
+  const targetY = getTerrainHeight(character.position.x, character.position.z);
+  character.position.y += (targetY - character.position.y) * 0.25;
 
+  playerLight.position.set(character.position.x, character.position.y + 4.2, character.position.z);
+  if (gauntletMesh.visible) gauntletMesh.rotation.y += 0.06;
+
+  // NPC 근접 판정
   nearbyNPC = null;
   for (const npc of NPCS) {
     if (character.position.distanceTo(npc.mesh.position) < 5.5) {
@@ -1453,13 +1606,14 @@ function animate() {
     }
   }
   const promptEl = document.getElementById('npc-prompt');
-  if (nearbyNPC) {
+  if (nearbyNPC && !isAnyModalOpen()) {
     promptEl.style.display = 'block';
     promptEl.textContent = `[E] ${nearbyNPC.name}와 대화하기`;
   } else {
     promptEl.style.display = 'none';
   }
 
+  // 3D 오라 이펙트 애니메이션
   auraRings.forEach(ring => { ring.rotation.z += ring.userData.speed; });
   auraGyroRings.forEach(t => { t.rotation.x += t.userData.rx; t.rotation.y += t.userData.ry; });
   if (auraPillar) auraPillar.rotation.y += 0.03;
@@ -1481,17 +1635,18 @@ function animate() {
     auraParticlesMesh.geometry.attributes.position.needsUpdate = true;
   }
 
+  // 필드 별 조각 수집
   for (let i = fieldStars.length - 1; i >= 0; i--) {
     const s = fieldStars[i];
     s.rotation.y += 0.04;
-    s.position.y = 1.5 + Math.sin(elapsed * 3 + i) * 0.3;
-    if (character.position.distanceTo(s.position) < 2.8) {
+    s.position.y = 1.6 + Math.sin(elapsed * 3 + i) * 0.3;
+    if (character.position.distanceTo(s.position) < 3.0) {
       scene.remove(s); fieldStars.splice(i, 1); state.starsCollected++;
       if (s.userData.isPotion) {
         state.potions.luck1 = (state.potions.luck1 || 0) + 1;
         showToast("🌠 필드에서 [행운의 물약 I]을 주웠습니다!");
       } else {
-        const bonus = (currentWeather.id === 'starfall' ? 100 : 50);
+        const bonus = (currentWeather.id === 'starfall' ? 120 : 60);
         state.coins += bonus;
         showToast(`⭐ 3D 별 조각 획득! (+${bonus} 코인)`);
       }
@@ -1499,11 +1654,12 @@ function animate() {
     }
   }
 
+  // 카메라 추적
   const camX = character.position.x - Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-  const camY = character.position.y + 2.5 + Math.sin(camPitch) * camDist;
+  const camY = character.position.y + 2.6 + Math.sin(camPitch) * camDist;
   const camZ = character.position.z - Math.cos(camYaw) * Math.cos(camPitch) * camDist;
   camera.position.set(camX, camY, camZ);
-  camera.lookAt(character.position.x, character.position.y + 2.2, character.position.z);
+  camera.lookAt(character.position.x, character.position.y + 2.3, character.position.z);
 
   renderMinimap();
   renderer.render(scene, camera);
